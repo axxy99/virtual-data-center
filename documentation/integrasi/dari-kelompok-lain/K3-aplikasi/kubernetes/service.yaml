@@ -1,0 +1,20 @@
+# ClusterIP/DNS internal : nusantara-customer.nusantara.svc.cluster.local:8080
+# Akses browser host     : http://<IP node>:30088
+# 30088 dipilih karena 30080 (nginx), 30030 (Grafana), 30090 (Prometheus) sudah dipakai.
+apiVersion: v1
+kind: Service
+metadata:
+  name: nusantara-customer
+  namespace: nusantara
+  labels:
+    app: nusantara-customer
+spec:
+  type: NodePort
+  selector:
+    app: nusantara-customer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: http
+      nodePort: 30088

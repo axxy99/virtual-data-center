@@ -1,0 +1,36 @@
+---
+- name: Memastikan UFW terpasang
+  apt:
+    name: ufw
+    state: present
+
+- name: Mengizinkan koneksi SSH
+  ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Mengizinkan Kubernetes API Server
+  ufw:
+    rule: allow
+    port: "6443"
+    proto: tcp
+
+- name: Mengizinkan komunikasi antar-node
+  ufw:
+    rule: allow
+    from_ip: 192.168.56.0/24
+
+- name: Mengatur kebijakan koneksi masuk
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Mengizinkan koneksi keluar
+  ufw:
+    direction: outgoing
+    policy: allow
+
+- name: Mengaktifkan firewall
+  ufw:
+    state: enabled

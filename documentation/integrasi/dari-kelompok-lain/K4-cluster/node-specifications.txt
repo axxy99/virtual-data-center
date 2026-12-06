@@ -1,0 +1,222 @@
+# NODE SPECIFICATION & INFRASTRUCTURE REQUIREMENTS
+## Kubernetes Cluster Engineering — Group 4
+
+### 1. PURPOSE
+
+This document defines the preliminary hardware, software, networking, and node requirements for deploying a three-node Kubernetes cluster in a virtualized laboratory environment.
+
+The specifications serve as a baseline for cluster provisioning and implementation.
+
+### 2. HOST MACHINE REQUIREMENTS
+
+| Requirement | Host Configuration |
+|---|---|
+| Host Operating System | Windows |
+| CPU | Intel Core Ultra 5 125H |
+| CPU Cores | 14 cores / 18 logical processors |
+| Installed RAM | Approximately 15.61 GB |
+| Hypervisor | Oracle VirtualBox 7.0.10 |
+| Provisioning Tool | Vagrant 2.4.9 |
+| Virtual Network | VirtualBox Host-Only Adapter |
+| Host Network IP | 192.168.56.1 |
+| Subnet | 192.168.56.0/24 |
+
+The host machine provides the hardware resources required to run virtual machines, provisioning tools, and cluster management utilities.
+
+### 3. VIRTUAL NODE SPECIFICATIONS
+
+#### 3.1 Control Plane
+
+| Parameter | Specification |
+|---|---|
+| Hostname | dc-control |
+| Role | Cluster Management |
+| IP Address | 192.168.56.10 |
+| Operating System | Ubuntu Server 22.04 LTS |
+| vCPU | 2 |
+| RAM | 3 GB |
+| Disk | 30 GB |
+| Container Runtime | containerd |
+| Kubernetes Bootstrap | kubeadm |
+
+Responsibilities:
+
+- Kubernetes API management.
+- Cluster state storage.
+- Workload scheduling.
+- Cluster controller operations.
+- Node and resource coordination.
+
+#### 3.2 Worker Node 1
+
+| Parameter | Specification |
+|---|---|
+| Hostname | dc-worker1 |
+| Role | Application Workload Node 1 |
+| IP Address | 192.168.56.11 |
+| Operating System | Ubuntu Server 22.04 LTS |
+| vCPU | 2 |
+| RAM | 2.5 GB |
+| Disk | 30 GB |
+| Container Runtime | containerd |
+
+Responsibilities:
+
+- Execute scheduled Pods.
+- Manage container lifecycle through kubelet.
+- Provide application workload resources.
+- Participate in cluster networking and Service routing.
+
+#### 3.3 Worker Node 2
+
+| Parameter | Specification |
+|---|---|
+| Hostname | dc-worker2 |
+| Role | Application Workload Node 2 |
+| IP Address | 192.168.56.12 |
+| Operating System | Ubuntu Server 22.04 LTS |
+| vCPU | 2 |
+| RAM | 2.5 GB |
+| Disk | 30 GB |
+| Container Runtime | containerd |
+
+Responsibilities:
+
+- Execute additional workloads.
+- Support workload distribution.
+- Provide additional cluster compute capacity.
+- Support node failure and rescheduling experiments.
+
+### 4. TOTAL RESOURCE ALLOCATION
+
+| Resource | Control Plane | Worker 1 | Worker 2 | Total |
+|---|---:|---:|---:|---:|
+| vCPU | 2 | 2 | 2 | 6 |
+| RAM | 3 GB | 2.5 GB | 2.5 GB | 8 GB |
+| Storage | 30 GB | 30 GB | 30 GB | 90 GB |
+
+The allocation is preliminary. Memory availability must be monitored during simultaneous execution of the virtual machines, host operating system, and additional monitoring services.
+
+### 5. REQUIRED SOFTWARE
+
+| Software | Purpose |
+|---|---|
+| Ubuntu Server 22.04 LTS | Node operating system |
+| containerd | Container runtime |
+| kubeadm | Kubernetes cluster bootstrap |
+| kubelet | Node agent |
+| kubectl | Cluster administration CLI |
+| Vagrant | VM provisioning and lifecycle management |
+| VirtualBox | Virtualization platform |
+| CNI Plugin | Pod network connectivity |
+| Ansible | Automated configuration and provisioning |
+
+### 6. NETWORK REQUIREMENTS
+
+#### 6.1 Infrastructure Network
+
+| Parameter | Value |
+|---|---|
+| Network Type | Host-Only |
+| Network Address | 192.168.56.0/24 |
+| Host | 192.168.56.1 |
+| Control Plane | 192.168.56.10 |
+| Worker 1 | 192.168.56.11 |
+| Worker 2 | 192.168.56.12 |
+| DHCP | Disabled |
+| Address Assignment | Planned static addressing |
+
+The node IP plan must be verified against the final VM configuration from the infrastructure group before deployment.
+
+#### 6.2 Pod Network
+
+A separate Kubernetes Pod network will be implemented through a CNI plugin.
+
+The Pod CIDR must be selected to avoid overlapping with the infrastructure subnet, existing host networks, and other VM networks.
+
+CNI implementation and CIDR are subject to coordination with the cluster networking team.
+
+#### 6.3 Service Network
+
+Kubernetes Services use a dedicated Service CIDR configured during cluster initialization.
+
+The Service CIDR must not conflict with the infrastructure network or the Pod CIDR.
+
+### 7. KUBERNETES PORT REQUIREMENTS
+
+The following ports are relevant to the preliminary cluster design. Actual access must be restricted to the necessary nodes and trusted networks.
+
+| Port | Protocol | Component | Purpose |
+|---|---|---|---|
+| 6443 | TCP | kube-apiserver | Kubernetes API access |
+| 2379–2380 | TCP | etcd | etcd client and peer communication |
+| 10250 | TCP | kubelet | Node agent API |
+| 10257 | TCP | controller-manager | Controller metrics/health endpoint |
+| 10259 | TCP | kube-scheduler | Scheduler metrics/health endpoint |
+| 30000–32767 | TCP/UDP | NodePort | NodePort Service range, as configured |
+| 8472 | UDP | Flannel VXLAN, if selected | Overlay network traffic |
+
+Additional ports may be required depending on the selected CNI, monitoring, storage, and application components.
+
+### 8. INFRASTRUCTURE PREPARATION REQUIREMENTS
+
+Before cluster deployment, each node must meet the following conditions:
+
+- Unique hostname.
+- Correct and reachable IP address.
+- Compatible operating system.
+- Synchronized system time.
+- Network connectivity between cluster nodes.
+- Required CPU and memory resources.
+- Container runtime installed and configured.
+- Kubernetes prerequisites configured.
+- Swap disabled or configured according to Kubernetes requirements.
+- Required ports reachable between the appropriate nodes.
+- Persistent VM storage available.
+
+### 9. RESOURCE CONSTRAINTS
+
+The infrastructure runs on a laptop with limited memory compared to production servers.
+
+Potential resource constraints include:
+
+- Memory pressure when all VMs are running.
+- CPU contention during image pulls and workload deployment.
+- Storage consumption from VM disks, images, logs, and persistent volumes.
+- Additional memory consumption by monitoring components.
+
+Resource utilization must be observed and the VM allocation adjusted when necessary.
+
+### 10. SECURITY CONSIDERATIONS
+
+- Restrict Kubernetes API access to authorized management hosts.
+- Use SSH key authentication where applicable.
+- Avoid exposing cluster management ports to untrusted networks.
+- Use least-privilege access for Kubernetes users.
+- Protect kubeconfig files and join tokens.
+- Do not publish credentials or private keys in project repositories.
+- Restrict NodePort exposure to the required laboratory network.
+- Validate node communication and firewall configurations.
+
+### 11. VALIDATION REQUIREMENTS
+
+The infrastructure will be considered ready for cluster initialization when:
+
+- All three VMs can boot successfully.
+- All hostnames and IP addresses are configured correctly.
+- Nodes can communicate over the infrastructure network.
+- Container runtime is operational.
+- Kubernetes prerequisites are satisfied.
+- Resources are sufficient for the planned cluster.
+- Node connectivity and required ports are verified.
+
+### 12. CONCLUSION
+
+The proposed infrastructure defines the baseline resource allocation and technical requirements for a virtualized Kubernetes cluster.
+
+The three-node design consists of one Control Plane and two Worker Nodes. It is intended to support Kubernetes cluster initialization, application deployment, networking, persistent storage integration, and fault-recovery testing.
+
+This document remains a preliminary technical specification until validated against the final integrated infrastructure.
+
+**Design Owner:** Kubernetes Cluster Engineering — Group 4  
+**Status:** Preliminary — Pending Implementation Validation

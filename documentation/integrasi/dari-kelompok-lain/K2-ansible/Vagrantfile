@@ -1,0 +1,45 @@
+﻿Vagrant.configure("2") do |config|
+
+  config.vm.box = "ubuntu/jammy64"
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.gui = false
+  end
+
+  nodes = [
+    {
+      name: "vdc-control",
+      ip: "192.168.56.10",
+      memory: 3072,
+      cpu: 2
+    },
+    {
+      name: "vdc-worker1",
+      ip: "192.168.56.11",
+      memory: 2048,
+      cpu: 2
+    },
+    {
+      name: "vdc-worker2",
+      ip: "192.168.56.12",
+      memory: 2048,
+      cpu: 2
+    }
+  ]
+
+  nodes.each do |node|
+    config.vm.define node[:name] do |machine|
+      machine.vm.hostname = node[:name]
+
+      machine.vm.network "private_network",
+        ip: node[:ip]
+
+      machine.vm.provider "virtualbox" do |vb|
+        vb.name = node[:name]
+        vb.memory = node[:memory]
+        vb.cpus = node[:cpu]
+      end
+    end
+  end
+
+end

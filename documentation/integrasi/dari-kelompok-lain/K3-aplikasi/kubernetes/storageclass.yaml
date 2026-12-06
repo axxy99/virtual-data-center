@@ -1,0 +1,10 @@
+# StorageClass statis (tanpa provisioner dinamis) untuk volume lokal VDC.
+# Nama sengaja berbeda dari kelas "manual" milik Kelompok 2 agar PVC aplikasi
+# tidak ikut terikat ke vdc-pv.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: vdc-local-storage
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain

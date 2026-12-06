@@ -1,0 +1,37 @@
+# Bukti perbaikan SPOF monitoring dan temuan F-07 — 2026-11-30 14:44:49 WIB
+
+## SEBELUM — penempatan komponen inti monitoring (POD / NODE / STATUS)
+blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km   latihan-k6-worker          Running
+monitoring-grafana-568b4d5754-mrgmz                      latihan-k6-worker          Running
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w     latihan-k6-worker          Running
+monitoring-kube-state-metrics-748f77ddd9-nmgv4           latihan-k6-worker          Running
+prometheus-monitoring-kube-prometheus-prometheus-0       latihan-k6-worker2         Running
+
+## SEBELUM — PVC di namespace monitoring
+No resources found in monitoring namespace.
+
+## SEBELUM — akun Grafana
+"login":"admin"
+Akun dibuat. Login: viewer / ******** (disensor) (peran Viewer)
+
+## SESUDAH — penempatan komponen inti monitoring (POD / NODE / STATUS)
+blackbox-prometheus-blackbox-exporter-55b6986489-2ht8d   latihan-k6-control-plane   Running
+monitoring-grafana-5b75b78556-pc42k                      latihan-k6-control-plane   Running
+monitoring-kube-prometheus-operator-597f59bc96-qhrmw     latihan-k6-control-plane   Running
+monitoring-kube-state-metrics-85b597c6f8-k97fj           latihan-k6-control-plane   Running
+prometheus-monitoring-kube-prometheus-prometheus-0       latihan-k6-control-plane   Running
+
+## SESUDAH — PVC di namespace monitoring
+NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+monitoring-grafana   Bound    pvc-acf32c18-d6be-4424-94af-537147912c54   1Gi        RWO            standard       <unset>                 3m8s
+
+## SESUDAH — akun Grafana
+"login":"admin"
+"login":"viewer"
+
+HASIL PENEMPATAN: SEMUA komponen inti monitoring berada di latihan-k6-control-plane (control plane)
+
+## Hasil TC-06 setelah perbaikan (testing/incidents/INC-20261130-144840-TC-06.md)
+| 14:49:33 | DETEKSI (kubectl): latihan-k6-worker NotReady |
+| 14:51:14 | DETEKSI (monitoring): alert NodeNotReady FIRING |
+| 14:51:21 | PULIH: latihan-k6-worker Ready |

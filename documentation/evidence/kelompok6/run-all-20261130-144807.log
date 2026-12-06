@@ -1,0 +1,53 @@
+
+[1;34m######## Pemeriksaan awal ########[0m
+kind-latihan-k6
+NAME                       STATUS   ROLES           AGE    VERSION
+latihan-k6-control-plane   Ready    control-plane   6d4h   v1.37.0
+latihan-k6-worker          Ready    <none>          6d4h   v1.37.0
+latihan-k6-worker2         Ready    <none>          6d4h   v1.37.0
+NAME                                                     READY   STATUS    RESTARTS        AGE
+blackbox-prometheus-blackbox-exporter-55b6986489-2ht8d   1/1     Running   0               13s
+monitoring-grafana-5b75b78556-pc42k                      3/3     Running   0               3m9s
+monitoring-kube-prometheus-operator-597f59bc96-qhrmw     1/1     Running   0               3m9s
+monitoring-kube-state-metrics-85b597c6f8-k97fj           1/1     Running   0               3m9s
+monitoring-prometheus-node-exporter-d9gsl                1/1     Running   3 (2d23h ago)   6d4h
+monitoring-prometheus-node-exporter-rghsw                1/1     Running   5 (2d ago)      6d4h
+monitoring-prometheus-node-exporter-zcgw2                1/1     Running   3 (2d23h ago)   6d4h
+prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running   0               3m8s
+
+[1;34m######## No. 35 — Dashboard sebagai kode (hapus Pod Grafana, dashboard harus tetap ada) ########[0m
+# Uji dashboard sebagai kode — 2026-11-30 14:48:08
+## Sebelum: dashboard di Grafana
+"title":"STI Digital Services — Data Center Overview"
+## Sebelum: akun Grafana
+"login":"admin"
+"login":"viewer"
+## Pod Grafana sebelum
+NAME                                  READY   STATUS    RESTARTS   AGE
+monitoring-grafana-5b75b78556-pc42k   3/3     Running   0          3m9s
+
+## Menghapus Pod Grafana
+pod "monitoring-grafana-5b75b78556-pc42k" deleted from monitoring namespace
+Waiting for deployment "monitoring-grafana" rollout to finish: 0 of 1 updated replicas are available...
+deployment "monitoring-grafana" successfully rolled out
+
+## Pod Grafana sesudah (nama baru)
+NAME                                  READY   STATUS    RESTARTS   AGE
+monitoring-grafana-5b75b78556-skwq6   3/3     Running   0          32s
+## Sesudah: dashboard di Grafana
+"title":"STI Digital Services — Data Center Overview"
+## Sesudah: akun Grafana (viewer harus tetap ada — temuan F-07)
+"login":"admin"
+"login":"viewer"
+
+[1;34m######## RINGKASAN ########[0m
+35  OK   dashboard tetap ada setelah Pod dihapus
+35  OK   akun viewer tetap ada setelah Pod dihapus (F-07 tertutup)
+
+Log lengkap : documentation/evidence/kelompok6/run-all-20261130-144807.log
+Bukti teks  : documentation/evidence/kelompok6/  dan  security/results/  dan  testing/incidents/
+Selanjutnya :
+  1. Ambil screenshot sesuai documentation/evidence/kelompok6/SCREENSHOT-CHECKLIST.md
+  2. Lengkapi bagian bertanda "isi" di testing/incidents/INC-*.md
+  3. Isi tabel hasil & temuan di security/audit-report.md
+  4. Commit (lihat GIT-PANDUAN.md)

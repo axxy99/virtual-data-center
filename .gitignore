@@ -1,0 +1,19 @@
+# Data backup berisi data pelanggan — jangan di-commit
+backups/
+
+# Kredensial lokal
+monitoring/.grafana-admin-password
+monitoring/.grafana-viewer-password
+backup-recovery/backup.env
+.env
+*.pem
+*.key
+
+# Vagrant
+.vagrant/
+
+# Sistem
+.DS_Store
+
+# Status latihan Live Challenge
+testing/.fault-state

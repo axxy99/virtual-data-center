@@ -1,0 +1,467 @@
+
+[1;34m######## Pemeriksaan awal ########[0m
+kind-latihan-k6
+NAME                       STATUS   ROLES           AGE    VERSION
+latihan-k6-control-plane   Ready    control-plane   4d3h   v1.37.0
+latihan-k6-worker          Ready    <none>          4d3h   v1.37.0
+latihan-k6-worker2         Ready    <none>          4d3h   v1.37.0
+NAME                                                     READY   STATUS    RESTARTS         AGE
+blackbox-prometheus-blackbox-exporter-759dc64b66-gpwbr   1/1     Running   3 (22h ago)      4d2h
+monitoring-grafana-6c97695ddf-hmp8x                      3/3     Running   12 (4h53m ago)   4d2h
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w     1/1     Running   6 (22h ago)      4d3h
+monitoring-kube-state-metrics-748f77ddd9-nmgv4           1/1     Running   6 (22h ago)      4d3h
+monitoring-prometheus-node-exporter-d9gsl                1/1     Running   3 (22h ago)      4d3h
+monitoring-prometheus-node-exporter-rghsw                1/1     Running   3 (22h ago)      4d3h
+monitoring-prometheus-node-exporter-zcgw2                1/1     Running   3 (22h ago)      4d3h
+prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running   6 (22h ago)      4d3h
+
+[1;34m######## No. 33 — Verifikasi metrik M-01 s.d. M-15 ########[0m
+Verifikasi metrik Virtual Data Center STI — Kelompok 6
+Waktu      : 2026-11-28 13:51:33 WIB
+Prometheus : http://localhost:30900
+Aplikasi   : default/customer-app
+
+ID     Metrik                                           Seri     Contoh nilai
+------------------------------------------------------------------------------------------
+M-01   CPU utilization per node (%)                     3        5.075574353979064
+M-02   Memory utilization per node (%)                  3        46.63140548926238
+M-03   Disk usage root filesystem (%)                   0        —
+M-04   Trafik jaringan masuk (byte/s)                   30       0
+M-05   Status node Ready                                3        1
+M-06   Jumlah node Ready                                1        3
+M-07   Pod Running per namespace                        4        12
+M-08   Pod Pending/Failed/Unknown                       12       0
+M-09a  Replika diinginkan                               1        2
+M-09b  Replika tersedia                                 1        2
+M-10   Restart container 1 jam                          2        0
+M-11   Ketersediaan endpoint /health                    1        1
+M-12   Waktu respons endpoint (s)                       1        0.010219917
+M-13a  CPU Pod aplikasi (core)                          2        0.0001163394203740026
+M-13b  Memori Pod aplikasi (byte)                       2        17465344
+M-14   Target scrape DOWN (boleh kosong)                0        —
+M-15   Pemakaian PVC (%) (boleh kosong di local-path)   0        —
+
+Ringkasan: 14 metrik berisi data, 3 metrik kosong, 0 query error.
+Catatan: M-14 kosong berarti tidak ada target DOWN (sehat).
+         M-15 kosong wajar jika provisioner storage tidak melaporkan statistik volume.
+
+Bukti disimpan: documentation/evidence/kelompok6/metrics-check-20261128-135133.txt
+
+[1;34m######## No. 34 — Versi komponen, status target, aturan alert ########[0m
+# Status Prometheus — 2026-11-28 13:51:33 WIB
+
+## Release Helm (isi tabel Catatan versi di prometheus-design.md)
+NAME      	NAMESPACE 	REVISION	UPDATED                             	STATUS  	CHART                               	APP VERSION
+blackbox  	monitoring	1       	2026-11-24 10:52:53.990281 +0700 WIB	deployed	prometheus-blackbox-exporter-11.22.0	v0.29.1    
+monitoring	monitoring	2       	2026-11-24 10:52:30.686646 +0700 WIB	deployed	kube-prometheus-stack-93.9.0        	v0.95.2    
+
+## Versi Kubernetes
+Client Version: v1.37.2
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+
+## Image yang berjalan di namespace monitoring
+docker.io/grafana/grafana:13.3.1-distroless
+quay.io/kiwigrid/k8s-sidecar:2.14.3
+quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2
+quay.io/prometheus-operator/prometheus-operator:v0.95.2
+quay.io/prometheus/blackbox-exporter:v0.29.1
+quay.io/prometheus/node-exporter:v1.13.1-distroless
+quay.io/prometheus/prometheus:v3.16.0-distroless
+registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
+
+## Kesehatan target scrape (jumlah per status)
+  21 "health":"up"
+
+## Daftar job target
+"scrapePool":"probe/monitoring/customer-app-health"
+"scrapePool":"serviceMonitor/monitoring/monitoring-grafana/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-apiserver/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-coredns/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/1"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/2"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-operator/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/1"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-state-metrics/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-prometheus-node-exporter/0"
+
+## Aturan alert sti-vdc yang termuat
+"name":"AppEndpointDown"
+"name":"AppReplicasMismatch"
+"name":"KubeNodeNotReady"
+"name":"NodeDiskAlmostFull"
+"name":"NodeDiskIOSaturation"
+"name":"NodeHighCPU"
+"name":"NodeHighMemory"
+"name":"NodeHighNumberConntrackEntriesUsed"
+"name":"NodeNotReady"
+"name":"PodNotHealthy"
+"name":"PodRestartingTooOften"
+"name":"ScrapeTargetDown"
+"name":"sti-vdc.application"
+"name":"sti-vdc.monitoring"
+"name":"sti-vdc.node"
+
+## Alert yang sedang aktif (firing)
+   1 "alertname":"Watchdog"
+
+[1;34m######## No. 34 — Uji idempotency (helm upgrade ulang tanpa perubahan) ########[0m
+# Uji idempotency — 2026-11-28 13:59:26
+Pod sebelum:
+blackbox-prometheus-blackbox-exporter-759dc64b66-gpwbr
+monitoring-grafana-6c97695ddf-hmp8x
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w
+monitoring-kube-state-metrics-748f77ddd9-nmgv4
+monitoring-prometheus-node-exporter-d9gsl
+monitoring-prometheus-node-exporter-rghsw
+monitoring-prometheus-node-exporter-zcgw2
+prometheus-monitoring-kube-prometheus-prometheus-0
+
+Pod sesudah:
+blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km
+monitoring-grafana-568b4d5754-t2728
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w
+monitoring-kube-state-metrics-748f77ddd9-nmgv4
+monitoring-prometheus-node-exporter-d9gsl
+monitoring-prometheus-node-exporter-rghsw
+monitoring-prometheus-node-exporter-zcgw2
+prometheus-monitoring-kube-prometheus-prometheus-0
+
+HASIL: BERBEDA — ada Pod yang dibuat ulang
+
+REVISION	UPDATED                 	STATUS    	CHART                       	APP VERSION	DESCRIPTION                                                                                                                                  
+1       	Tue Nov 24 10:09:27 2026	superseded	kube-prometheus-stack-93.9.0	v0.95.2    	Release "monitoring" failed: resource Deployment/monitoring/monitoring-grafana not ready. status: Failed, message: Progress deadline exceeded
+2       	Tue Nov 24 10:52:30 2026	superseded	kube-prometheus-stack-93.9.0	v0.95.2    	Upgrade complete                                                                                                                             
+3       	Sat Nov 28 13:51:48 2026	deployed  	kube-prometheus-stack-94.2.0	v0.95.2    	Upgrade complete                                                                                                                             
+
+[1;34m######## No. 35 — Dashboard sebagai kode (hapus Pod Grafana, dashboard harus tetap ada) ########[0m
+# Uji dashboard sebagai kode — 2026-11-28 13:59:26
+## Sebelum: dashboard di Grafana
+"title":"STI Digital Services — Data Center Overview"
+## Pod Grafana sebelum
+NAME                                  READY   STATUS    RESTARTS   AGE
+monitoring-grafana-568b4d5754-t2728   3/3     Running   0          7m33s
+
+## Menghapus Pod Grafana
+pod "monitoring-grafana-568b4d5754-t2728" deleted from monitoring namespace
+Waiting for deployment "monitoring-grafana" rollout to finish: 0 of 1 updated replicas are available...
+deployment "monitoring-grafana" successfully rolled out
+
+## Pod Grafana sesudah (nama baru)
+NAME                                  READY   STATUS    RESTARTS   AGE
+monitoring-grafana-568b4d5754-2dpzm   3/3     Running   0          31s
+## Sesudah: dashboard di Grafana
+"title":"STI Digital Services — Data Center Overview"
+
+[1;34m######## No. 36 — Audit keamanan cluster, image, monitoring, repository ########[0m
+
+==> Trivy image nginx:1.27-alpine (C-01, C-05)
+Total: 77 (HIGH: 74, CRITICAL: 3)
+
+==> Trivy image busybox:1.36 (C-01, C-05)
+(lihat file hasil)
+
+==> Trivy config — misconfiguration manifest & Dockerfile (C-02..C-04, K-05, K-06)
+lab: 5 temuan HIGH/CRITICAL
+monitoring: 0 temuan HIGH/CRITICAL
+
+==> kube-bench master (CIS Benchmark)
+46 checks PASS
+10 checks FAIL
+50 checks WARN
+0 checks INFO
+
+==> kube-bench node (CIS Benchmark)
+17 checks PASS
+2 checks FAIL
+6 checks WARN
+0 checks INFO
+
+==> Pemeriksaan objek Kubernetes
+Disimpan: kubernetes-checks.txt
+
+==> Monitoring
+### M-01 Login Grafana dengan admin/admin (harus DITOLAK: 401)
+HTTP 401
+
+### M-02 Daftar akun Grafana (butuh password admin)
+"login":"admin"	"role":""
+
+==> Repository
+
+== R-02 Isi .gitignore
+  [OK]    backups/
+  [OK]    .vagrant/
+  [OK]    .env
+  [OK]    *.pem
+  [OK]    monitoring/.grafana-admin-password
+  [OK]    backup-recovery/backup.env
+
+Semua hasil audit tersimpan di: security/results/20261128-135958/
+Untuk VM: jalankan security/audit-vm.sh di setiap VM (lihat komentar di file itu).
+
+[1;34m######## No. 36 — Audit node (setara VM) di lab ########[0m
+Disimpan: security/results/20261128-135958/vm-latihan-k6-control-plane.txt
+  Hardening index : 65 [#############       ]
+Disimpan: security/results/20261128-135958/vm-latihan-k6-worker.txt
+  Hardening index : 65 [#############       ]
+
+[1;34m######## No. 37 — Backup lengkap (aplikasi, etcd, objek Kubernetes) ########[0m
+2026-11-28 14:05:51 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+Defaulted container "web" out of: web, init-data (init)
+2026-11-28 14:05:51 OK  app-20261128-140551.tgz  297 byte
+2026-11-28 14:05:51 == Snapshot etcd
+{"level":"info","ts":"2026-11-28T07:05:51.884298Z","caller":"snapshot/v3_snapshot.go:83","msg":"created temporary db file","path":"/var/lib/etcd/snapshot-20261128-140551.db.part"}
+{"level":"info","ts":"2026-11-28T07:05:51.888773Z","logger":"client","caller":"v3/maintenance.go:236","msg":"opened snapshot stream; downloading"}
+{"level":"info","ts":"2026-11-28T07:05:51.891655Z","caller":"snapshot/v3_snapshot.go:96","msg":"fetching snapshot","endpoint":"https://127.0.0.1:2379"}
+{"level":"info","ts":"2026-11-28T07:05:51.980266Z","logger":"client","caller":"v3/maintenance.go:302","msg":"completed snapshot read; closing"}
+{"level":"info","ts":"2026-11-28T07:05:51.997294Z","caller":"snapshot/v3_snapshot.go:111","msg":"fetched snapshot","endpoint":"https://127.0.0.1:2379","size":"20 MB","took":"112.932709ms","etcd-version":"3.7.0"}
+{"level":"info","ts":"2026-11-28T07:05:51.997387Z","caller":"snapshot/v3_snapshot.go:121","msg":"saved","path":"/var/lib/etcd/snapshot-20261128-140551.db"}
+Snapshot saved at /var/lib/etcd/snapshot-20261128-140551.db
+Server version 3.7.0
+2026-11-28 14:05:52 OK  etcd-20261128-140551.db  19943456 byte
+2026-11-28 14:05:52 == Ekspor objek Kubernetes namespace default
+2026-11-28 14:05:52 OK  objects-20261128-140551.yaml  9547 byte
+2026-11-28 14:05:52 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+== /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups/app
+total 16
+-rw-r--r--  1 mazizbq  staff  297 Nov 28 14:05 app-20261128-140551.tgz
+== /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups/etcd
+total 38968
+-rw-------@ 1 mazizbq  staff  19943456 Nov 28 14:05 etcd-20261128-140551.db
+== /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups/k8s-objects
+total 32
+-rw-------  1 mazizbq  staff  9547 Nov 28 14:05 objects-20261128-140551.yaml
+
+[1;34m######## No. 38 — Simulasi TC-07 ########[0m
+== Simulasi TC-07  |  konteks: kind-latihan-k6  |  bukti: documentation/evidence/kelompok6/TC-07_20261128-140552
+
+>>> [14:05:52] MULAI simulasi TC-07
+    bukti: documentation/evidence/kelompok6/TC-07_20261128-140552/1-sebelum.txt
+
+>>> [14:05:52] GANGGUAN: Pod customer-app-7f779f6b5c-nbq2c dihapus
+pod "customer-app-7f779f6b5c-nbq2c" deleted from default namespace
+    bukti: documentation/evidence/kelompok6/TC-07_20261128-140552/2-saat-gangguan.txt
+    menunggu: Deployment membuat Pod pengganti  OK (0s)
+
+>>> [14:05:55] PULIH: replika kembali sesuai target (Pod pengganti dibuat otomatis)
+    bukti: documentation/evidence/kelompok6/TC-07_20261128-140552/3-sesudah.txt
+
+>>> [14:05:56] SELESAI simulasi TC-07 — hasil: BERHASIL
+
+Draf laporan insiden: testing/incidents/INC-20261128-140552-TC-07.md  (lengkapi bagian bertanda 'isi')
+
+[1;34m######## No. 38 — Simulasi TC-08 ########[0m
+== Simulasi TC-08  |  konteks: kind-latihan-k6  |  bukti: documentation/evidence/kelompok6/TC-08_20261128-140616
+
+>>> [14:06:16] MULAI simulasi TC-08
+    bukti: documentation/evidence/kelompok6/TC-08_20261128-140616/1-sebelum.txt
+
+>>> [14:06:16] PERUBAHAN: replika 2 → 1
+deployment.apps/customer-app scaled
+    menunggu: replika = 1  OK (0s)
+    bukti: documentation/evidence/kelompok6/TC-08_20261128-140616/2-replika-1.txt
+
+>>> [14:06:17] PERUBAHAN: replika 1 → 2
+deployment.apps/customer-app scaled
+    menunggu: replika = 2 . OK (5s)
+
+>>> [14:06:22] PULIH: jumlah Pod mengikuti konfigurasi (2)
+    bukti: documentation/evidence/kelompok6/TC-08_20261128-140616/3-sesudah.txt
+
+>>> [14:06:22] SELESAI simulasi TC-08 — hasil: BERHASIL
+
+Draf laporan insiden: testing/incidents/INC-20261128-140616-TC-08.md  (lengkapi bagian bertanda 'isi')
+
+[1;34m######## No. 38 — Simulasi TC-12 ########[0m
+== Simulasi TC-12  |  konteks: kind-latihan-k6  |  bukti: documentation/evidence/kelompok6/TC-12_20261128-140642
+
+>>> [14:06:42] MULAI simulasi TC-12
+Defaulted container "web" out of: web, init-data (init)
+
+>>> [14:06:43] PERSIAPAN: penanda TC12-20261128-140642 ditulis ke volume persisten
+Defaulted container "web" out of: web, init-data (init)
+    bukti: documentation/evidence/kelompok6/TC-12_20261128-140642/1-sebelum.txt
+
+>>> [14:06:43] GANGGUAN: semua Pod customer-app dihapus
+pod "customer-app-7f779f6b5c-mw69v" deleted from default namespace
+pod "customer-app-7f779f6b5c-qj7jf" deleted from default namespace
+    bukti: documentation/evidence/kelompok6/TC-12_20261128-140642/2-saat-gangguan.txt
+    menunggu: Pod baru Running  OK (0s)
+
+>>> [14:06:46] PULIH: data penanda masih ada di Pod baru (TC12-20261128-140642)
+    bukti: documentation/evidence/kelompok6/TC-12_20261128-140642/3-sesudah.txt
+
+>>> [14:06:46] SELESAI simulasi TC-12 — hasil: BERHASIL
+
+Draf laporan insiden: testing/incidents/INC-20261128-140642-TC-12.md  (lengkapi bagian bertanda 'isi')
+
+[1;34m######## No. 38 — Simulasi TC-14 ########[0m
+== Simulasi TC-14  |  konteks: kind-latihan-k6  |  bukti: documentation/evidence/kelompok6/TC-14_20261128-140707
+
+>>> [14:07:07] MULAI simulasi TC-14
+Defaulted container "web" out of: web, init-data (init)
+
+>>> [14:07:07] PERSIAPAN: 3 data pelanggan uji ditambahkan (/usr/share/nginx/html/pelanggan-uji.csv)
+    bukti: documentation/evidence/kelompok6/TC-14_20261128-140707/1-sebelum.txt
+
+>>> [14:07:07] BACKUP: backup.sh app
+2026-11-28 14:07:07 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+Defaulted container "web" out of: web, init-data (init)
+2026-11-28 14:07:07 OK  app-20261128-140707.tgz  408 byte
+2026-11-28 14:07:07 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+
+>>> [14:07:07] GANGGUAN: data uji dihapus
+Defaulted container "web" out of: web, init-data (init)
+    bukti: documentation/evidence/kelompok6/TC-14_20261128-140707/2-data-hilang.txt
+
+>>> [14:07:08] RESTORE: restore.sh app (backup terbaru)
+2026-11-28 14:07:08 == Restore data aplikasi dari app-20261128-140707.tgz
+app-20261128-140707.tgz: OK
+Defaulted container "web" out of: web, init-data (init)
+2026-11-28 14:07:08 Isi /usr/share/nginx/html setelah restore:
+Defaulted container "web" out of: web, init-data (init)
+total 28
+drwxrwxrwx    2 root     root          4096 Nov 28 07:07 .
+drwxr-xr-x    3 root     root          4096 Apr 16  2025 ..
+-rw-r--r--    1 root     root             3 Nov 28 07:06 health
+-rw-r--r--    1 root     root            70 Nov 24 03:08 index.html
+-rw-r--r--    1 root     root           112 Nov 28 07:07 pelanggan-uji.csv
+-rw-r--r--    1 root     root            47 Nov 24 03:08 pelanggan.csv
+-rw-r--r--    1 root     root            21 Nov 28 07:06 tc12-marker.txt
+2026-11-28 14:07:08 OK  restore selesai dalam 0 detik
+
+>>> [14:07:08] PULIH: data uji kembali sama persis dengan sebelum dihapus
+    bukti: documentation/evidence/kelompok6/TC-14_20261128-140707/3-sesudah.txt
+
+>>> [14:07:08] SELESAI simulasi TC-14 — hasil: BERHASIL
+
+Draf laporan insiden: testing/incidents/INC-20261128-140707-TC-14.md  (lengkapi bagian bertanda 'isi')
+
+[1;34m######## No. 38 — Simulasi TC-13 ########[0m
+== Simulasi TC-13  |  konteks: kind-latihan-k6  |  bukti: documentation/evidence/kelompok6/TC-13_20261128-140728
+
+>>> [14:07:28] MULAI simulasi TC-13
+    bukti: documentation/evidence/kelompok6/TC-13_20261128-140728/1-sebelum.txt
+
+>>> [14:07:29] GANGGUAN A: Grafana dihentikan (replicas=0)
+deployment.apps/monitoring-grafana scaled
+    menunggu: Grafana tidak dapat diakses . OK (5s)
+
+>>> [14:07:34] DETEKSI: Grafana HTTP tidak merespons; kubectl -n monitoring get deploy → READY 0/0
+    bukti: documentation/evidence/kelompok6/TC-13_20261128-140728/2-grafana-mati.txt
+
+>>> [14:07:34] PEMULIHAN A: Grafana replicas=1
+deployment.apps/monitoring-grafana scaled
+    menunggu: Grafana kembali ... OK (15s)
+
+>>> [14:07:49] PULIH A: Grafana dapat diakses, dashboard dimuat ulang dari ConfigMap
+
+>>> [14:07:49] GANGGUAN B: Pod Prometheus dihapus
+pod "prometheus-monitoring-kube-prometheus-prometheus-0" deleted from monitoring namespace
+    bukti: documentation/evidence/kelompok6/TC-13_20261128-140728/3-prometheus-dihapus.txt
+    menunggu: Prometheus siap kembali (dibuat ulang oleh Operator) ... OK (15s)
+
+>>> [14:08:10] PULIH B: Prometheus Ready; terdapat celah data selama gangguan
+    bukti: documentation/evidence/kelompok6/TC-13_20261128-140728/4-sesudah.txt
+
+>>> [14:08:50] SELESAI simulasi TC-13 — hasil: BERHASIL
+
+Draf laporan insiden: testing/incidents/INC-20261128-140728-TC-13.md  (lengkapi bagian bertanda 'isi')
+
+[1;34m######## No. 38 — Simulasi TC-06 ########[0m
+== Simulasi TC-06  |  konteks: kind-latihan-k6  |  bukti: documentation/evidence/kelompok6/TC-06_20261128-140910
+
+>>> [14:09:10] MULAI simulasi TC-06
+    node yang akan dimatikan: latihan-k6-worker (Pod aplikasi berada di: latihan-k6-worker2 latihan-k6-worker2)
+    bukti: documentation/evidence/kelompok6/TC-06_20261128-140910/1-sebelum.txt
+
+>>> [14:09:11] GANGGUAN: worker latihan-k6-worker dimatikan
+    docker stop latihan-k6-worker
+    menunggu: latihan-k6-worker menjadi NotReady .......... OK (50s)
+
+>>> [14:10:04] DETEKSI: latihan-k6-worker NotReady (alert NodeNotReady aktif ±1 menit kemudian)
+    bukti: documentation/evidence/kelompok6/TC-06_20261128-140910/2-saat-gangguan.txt
+
+>>> [14:11:05] PEMULIHAN: menghidupkan kembali latihan-k6-worker
+    docker start latihan-k6-worker
+    menunggu: latihan-k6-worker kembali Ready . OK (5s)
+
+>>> [14:11:12] PULIH: latihan-k6-worker Ready
+    bukti: documentation/evidence/kelompok6/TC-06_20261128-140910/3-sesudah.txt
+
+>>> [14:11:13] SELESAI simulasi TC-06 — hasil: BERHASIL
+
+Draf laporan insiden: testing/incidents/INC-20261128-140910-TC-06.md  (lengkapi bagian bertanda 'isi')
+
+[1;34m######## No. 38 — Simulasi TC-15 ########[0m
+== Simulasi TC-15  |  konteks: kind-latihan-k6  |  bukti: documentation/evidence/kelompok6/TC-15_20261128-141133
+
+>>> [14:11:33] MULAI simulasi TC-15
+    node yang akan dimatikan: latihan-k6-worker (Pod aplikasi berada di: latihan-k6-worker2 latihan-k6-worker2)
+Defaulted container "web" out of: web, init-data (init)
+
+>>> [14:11:33] PERSIAPAN: data uji ditulis dan dicadangkan
+Defaulted container "web" out of: web, init-data (init)
+    bukti: documentation/evidence/kelompok6/TC-15_20261128-141133/1-sebelum.txt
+
+>>> [14:11:34] GANGGUAN 1: worker latihan-k6-worker dimatikan
+    docker stop latihan-k6-worker
+
+>>> [14:11:35] GANGGUAN 2: Grafana dihentikan
+deployment.apps/monitoring-grafana scaled
+
+>>> [14:11:35] GANGGUAN 3: data uji dihapus
+Defaulted container "web" out of: web, init-data (init)
+    menunggu: latihan-k6-worker NotReady .......... OK (50s)
+
+>>> [14:12:26] DIAGNOSIS: menjalankan perintah diagnosis cepat (RB-06)
+    bukti: documentation/evidence/kelompok6/TC-15_20261128-141133/diagnosis.txt
+    bukti: documentation/evidence/kelompok6/TC-15_20261128-141133/2-saat-gangguan.txt
+
+>>> [14:12:27] PEMULIHAN 1 (lapisan VM/cluster): menghidupkan latihan-k6-worker
+    docker start latihan-k6-worker
+    menunggu: latihan-k6-worker Ready . OK (5s)
+
+>>> [14:12:34] PULIH 1: latihan-k6-worker Ready
+
+>>> [14:12:34] PEMULIHAN 2 (lapisan monitoring): Grafana replicas=1
+deployment.apps/monitoring-grafana scaled
+    menunggu: Grafana kembali .. OK (10s)
+
+>>> [14:12:44] PULIH 2: Grafana dapat diakses
+
+>>> [14:12:44] PEMULIHAN 3 (lapisan data): restore data
+Defaulted container "web" out of: web, init-data (init)
+Defaulted container "web" out of: web, init-data (init)
+
+>>> [14:12:44] PULIH 3: data uji kembali
+    bukti: documentation/evidence/kelompok6/TC-15_20261128-141133/3-sesudah.txt
+
+>>> [14:12:44] SELESAI simulasi TC-15 — hasil: BERHASIL
+
+Draf laporan insiden: testing/incidents/INC-20261128-141133-TC-15.md  (lengkapi bagian bertanda 'isi')
+
+[1;34m######## RINGKASAN ########[0m
+33  OK   metrics-check-*.txt
+34  OK   34_prometheus-status, 34_idempotency
+35  OK   dashboard tetap ada setelah Pod dihapus
+36  OK   security/results/20261128-135958/ — isi tabel di security/audit-report.md
+37  OK   backup all + 37_backup-log (bukti restore: TC-14 di bagian 38)
+38  TC-07  BERHASIL  testing/incidents/INC-20261128-140552-TC-07.md
+38  TC-08  BERHASIL  testing/incidents/INC-20261128-140616-TC-08.md
+38  TC-12  BERHASIL  testing/incidents/INC-20261128-140642-TC-12.md
+38  TC-14  BERHASIL  testing/incidents/INC-20261128-140707-TC-14.md
+38  TC-13  BERHASIL  testing/incidents/INC-20261128-140728-TC-13.md
+38  TC-06  BERHASIL  testing/incidents/INC-20261128-140910-TC-06.md
+38  TC-15  BERHASIL  testing/incidents/INC-20261128-141133-TC-15.md
+
+Log lengkap : documentation/evidence/kelompok6/run-all-20261128-135132.log
+Bukti teks  : documentation/evidence/kelompok6/  dan  security/results/  dan  testing/incidents/
+Selanjutnya :
+  1. Ambil screenshot sesuai documentation/evidence/kelompok6/SCREENSHOT-CHECKLIST.md
+  2. Lengkapi bagian bertanda "isi" di testing/incidents/INC-*.md
+  3. Isi tabel hasil & temuan di security/audit-report.md
+  4. Commit (lihat GIT-PANDUAN.md)

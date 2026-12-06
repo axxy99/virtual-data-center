@@ -1,0 +1,17 @@
+---
+# Variabel integrasi Kelompok 3 -> infrastruktur Kelompok 2
+app_namespace: nusantara
+app_name: nusantara-customer
+app_image: docker.io/lenitriagstn/nusantara-customer
+app_image_tag: v1.0.2
+app_nodeport: 30088
+app_port: 8080
+app_storage_node: vdc-worker1            # node tempat hostPath PV berada (lihat kubernetes/nusantara-customer/pv.yaml)
+app_storage_path: /mnt/vdc-storage/nusantara-customer
+app_access_url: "http://192.168.56.11:{{ app_nodeport }}"
+
+kubeconfig: /home/vagrant/.kube/config
+# Lokasi manifest di control plane. Disalin dari project sehingga playbook
+# bisa dijalankan dari control plane (ansible_connection=local) maupun dari mesin lain.
+manifest_dir: /home/vagrant/vdc-manifests
+project_root: "{{ playbook_dir }}/../../.."

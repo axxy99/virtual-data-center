@@ -1,0 +1,14 @@
+# Konfigurasi non-rahasia. Nama variabel mengikuti app.py asli Kelompok 3.
+# Aplikasi tidak memakai password/token, sehingga tidak ada Secret aplikasi.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nusantara-customer-config
+  namespace: nusantara
+  labels:
+    app: nusantara-customer
+data:
+  APP_NAME: "Nusantara Customer Service"
+  APP_VERSION: "v1.0.2"
+  PORT: "8080"
+  DB_PATH: "/app/data/customers.db"

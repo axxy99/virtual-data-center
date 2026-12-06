@@ -1,0 +1,8 @@
+# Namespace aplikasi Kelompok 3 (Nusantara Customer Service).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nusantara
+  labels:
+    app.kubernetes.io/part-of: virtual-data-center
+    vdc/owner: kelompok-3

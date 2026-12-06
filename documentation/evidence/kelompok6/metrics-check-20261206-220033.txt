@@ -1,0 +1,29 @@
+Verifikasi metrik Virtual Data Center STI — Kelompok 6
+Waktu      : 2026-12-06 22:00:33 WIB
+Prometheus : http://localhost:30900
+Aplikasi   : default/customer-app
+
+ID     Metrik                                           Seri     Contoh nilai
+------------------------------------------------------------------------------------------
+M-01   CPU utilization per node (%)                     3        51.28580799444444
+M-02   Memory utilization per node (%)                  3        40.198136110507996
+M-03   Disk usage root filesystem (%)                   0        —
+M-04   Trafik jaringan masuk (byte/s)                   30       0
+M-05   Status node Ready                                3        1
+M-06   Jumlah node Ready                                1        3
+M-07   Pod Running per namespace                        4        12
+M-08   Pod Pending/Failed/Unknown                       12       0
+M-09a  Replika diinginkan                               1        2
+M-09b  Replika tersedia                                 1        2
+M-10   Restart container 1 jam                          2        0
+M-11   Ketersediaan endpoint /health                    1        1
+M-12   Waktu respons endpoint (s)                       1        0.00450125
+M-13a  CPU Pod aplikasi (core)                          2        0.0000720074074074074
+M-13b  Memori Pod aplikasi (byte)                       2        14397440
+M-14   Target scrape DOWN (boleh kosong)                0        —
+M-15   Pemakaian PVC (%) (boleh kosong di local-path)   0        —
+
+Ringkasan: 14 metrik berisi data, 3 metrik kosong, 0 query error.
+Catatan: M-14 kosong berarti tidak ada target DOWN (sehat).
+         M-15 kosong wajar untuk volume hostPath/local-path (kubelet tidak menghitungnya);
+         pantau disk node tempat PV berada lewat M-04 (sistem asli: dc-worker1).

@@ -1,0 +1,32 @@
+---
+- name: Instalasi dan pengaktifan Node Exporter
+  hosts: kubernetes_cluster
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Memeriksa container Node Exporter yang berjalan
+      command: docker ps -q --filter name=^/node-exporter$
+      register: exporter_running
+      changed_when: false
+
+    - name: Memeriksa container Node Exporter yang sudah ada
+      command: docker ps -aq --filter name=^/node-exporter$
+      register: exporter_existing
+      changed_when: false
+
+    - name: Membuat container Node Exporter
+      command: >
+        docker run -d
+        --name node-exporter
+        --restart unless-stopped
+        --net host
+        --pid host
+        prom/node-exporter:v1.8.2
+      when: exporter_existing.stdout == ""
+
+    - name: Menyalakan kembali Node Exporter jika berhenti
+      command: docker start node-exporter
+      when:
+        - exporter_existing.stdout != ""
+        - exporter_running.stdout == ""

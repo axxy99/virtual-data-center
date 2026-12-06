@@ -1,0 +1,17 @@
+# Cluster latihan Kelompok 6 (meniru topologi asli: 1 control plane + 2 worker)
+# Dipakai hanya untuk latihan di laptop. Sistem asli tetap 3 VM Vagrant.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: latihan-k6
+nodes:
+  - role: control-plane
+    # NodePort diteruskan ke localhost Mac agar bisa dibuka di browser
+    extraPortMappings:
+      - containerPort: 30300   # Grafana
+        hostPort: 30300
+      - containerPort: 30900   # Prometheus
+        hostPort: 30900
+      - containerPort: 30080   # aplikasi dummy customer-app
+        hostPort: 30080
+  - role: worker
+  - role: worker

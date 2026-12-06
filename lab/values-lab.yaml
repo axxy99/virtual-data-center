@@ -1,0 +1,9 @@
+# Tambahan values KHUSUS cluster latihan kind di Docker Desktop (macOS).
+# Dipakai bersama monitoring/prometheus/values.yaml.
+#
+# node-exporter tidak bisa memasang root filesystem host dengan
+# mount propagation di Docker Desktop ("/ is not a shared or slave mount"),
+# sehingga fitur itu dimatikan di lab. Di VM Vagrant asli tidak perlu file ini.
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: false

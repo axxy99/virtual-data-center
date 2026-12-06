@@ -1,0 +1,38 @@
+# PersistentVolume khusus Nusantara Customer.
+#
+# Mengapa bukan vdc-pv Kelompok 2?
+#  - vdc-pv adalah PV hostPath TANPA nodeAffinity dan (pada serah terima) dipakai
+#    pod uji di vdc-control lewat PVC vdc-pvc. Satu PV hanya bisa dipakai satu PVC.
+#  - hostPath tanpa nodeAffinity berbahaya: Pod yang dijadwalkan ke node lain akan
+#    melihat folder KOSONG sehingga database SQLite seolah-olah hilang.
+#
+# Pola Kelompok 2 (hostPath, Retain, RWO, 1Gi, DirectoryOrCreate) tetap dipakai,
+# ditambah nodeAffinity agar Pod selalu berjalan di node tempat datanya berada.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nusantara-customer-pv
+  labels:
+    app: nusantara-customer
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: vdc-local-storage
+  claimRef:                     # pre-bind: hanya PVC ini yang boleh memakai PV ini
+    namespace: nusantara
+    name: nusantara-customer-pvc
+  hostPath:
+    path: /mnt/vdc-storage/nusantara-customer
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - minikube

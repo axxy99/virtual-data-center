@@ -1,0 +1,67 @@
+---
+- name: Mengizinkan forwarding untuk jaringan Kubernetes
+  lineinfile:
+    path: /etc/default/ufw
+    regexp: '^DEFAULT_FORWARD_POLICY='
+    line: 'DEFAULT_FORWARD_POLICY="ACCEPT"'
+
+- name: Memastikan UFW terpasang
+  apt:
+    name: ufw
+    state: present
+
+- name: Mengizinkan koneksi SSH
+  ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Mengizinkan Kubernetes API Server
+  ufw:
+    rule: allow
+    port: "6443"
+    proto: tcp
+
+- name: Mengizinkan komunikasi Kubelet
+  ufw:
+    rule: allow
+    port: "10250"
+    proto: tcp
+
+- name: Mengizinkan komunikasi Flannel VXLAN
+  ufw:
+    rule: allow
+    port: "8472"
+    proto: udp
+
+- name: Mengizinkan akses aplikasi NodePort
+  ufw:
+    rule: allow
+    port: "30088"
+    proto: tcp
+
+- name: Mengizinkan Node Exporter dari jaringan VM
+  ufw:
+    rule: allow
+    port: "9100"
+    proto: tcp
+    from_ip: 192.168.56.0/24
+
+- name: Mengizinkan komunikasi antar-VM
+  ufw:
+    rule: allow
+    from_ip: 192.168.56.0/24
+
+- name: Mengatur kebijakan koneksi masuk
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Mengizinkan koneksi keluar
+  ufw:
+    direction: outgoing
+    policy: allow
+
+- name: Mengaktifkan firewall
+  ufw:
+    state: enabled

@@ -1,0 +1,125 @@
+# KUBERNETES CLUSTER ENGINEERING
+## Virtual Data Center Infrastructure Design
+
+**Project:** Virtual Data Center Using Docker, Vagrant, Ansible, and Kubernetes  
+**Division:** Group 4 — Kubernetes Cluster Engineering  
+**Design Responsibility:** Zaskia Sagita Novitasari (No. 21)
+
+---
+
+## 1. PROJECT OVERVIEW
+
+This document describes the design of a Kubernetes cluster infrastructure for a virtual data center environment. The cluster is designed to provide container orchestration, centralized workload management, scalability, service availability, and distributed application deployment.
+
+The infrastructure consists of one Control Plane node and two Worker Nodes operating within a VirtualBox Host-Only Network.
+
+## 2. CLUSTER ARCHITECTURE
+
+The Kubernetes cluster consists of three primary nodes:
+
+- **Control Plane:** Manages the cluster state, scheduling, API access, and coordination.
+- **Worker Node 1:** Executes application workloads, containers, and Pods.
+- **Worker Node 2:** Executes additional workloads and provides workload distribution capacity.
+
+The Windows host serves as the virtualization host, providing the Vagrant and VirtualBox environment.
+
+## 3. NODE SPECIFICATIONS
+
+| Node | Hostname | IP Address | vCPU | RAM | Disk |
+|---|---|---|---|---|
+| Control Plane | dc-control | 192.168.56.10 | 2 | 3 GB | 30 GB |
+| Worker Node 1 | dc-worker1 | 192.168.56.11 | 2 | 2.5 GB | 30 GB |
+| Worker Node 2 | dc-worker2 | 192.168.56.12 | 2 | 2.5 GB | 30 GB |
+
+**Operating System:** Ubuntu Server 22.04 LTS  
+**Container Runtime:** containerd  
+**Cluster Bootstrap:** kubeadm  
+**Kubernetes Management:** kubectl and kubelet
+
+*Note: Node addresses are preliminary and subject to confirmation with the infrastructure networking team.*
+
+## 4. CONTROL PLANE COMPONENTS
+
+The Control Plane node hosts the Kubernetes cluster management components:
+
+- **kube-apiserver:** Provides the Kubernetes API endpoint.
+- **etcd:** Stores cluster state and configuration data.
+- **kube-scheduler:** Assigns workloads to appropriate Worker Nodes.
+- **kube-controller-manager:** Maintains the desired state of cluster resources.
+- **kubelet:** Communicates with the Kubernetes control system and manages node workloads.
+
+## 5. WORKER NODE COMPONENTS
+
+Each Worker Node is responsible for running application workloads and supporting Kubernetes operations.
+
+- **kubelet:** Manages Pod lifecycle on the node.
+- **containerd:** Runs and manages container workloads.
+- **kube-proxy:** Supports Kubernetes Service networking.
+- **CNI Plugin:** Enables Pod network connectivity between nodes.
+
+## 6. NETWORK DESIGN
+
+The infrastructure uses a VirtualBox Host-Only Adapter with the following configuration:
+
+- Network: 192.168.56.0/24
+- Host Address: 192.168.56.1
+- Control Plane: 192.168.56.10
+- Worker Node 1: 192.168.56.11
+- Worker Node 2: 192.168.56.12
+- DHCP: Disabled
+- Node addressing: Static IP
+
+The Host-Only Network provides connectivity between the Windows host and virtual machines. Kubernetes Pod networking will be implemented using a Container Network Interface (CNI) plugin selected during cluster integration.
+
+## 7. COMMUNICATION FLOW
+
+1. The administrator sends commands through kubectl.
+2. kubectl communicates with the kube-apiserver.
+3. The Control Plane validates and records the requested cluster state.
+4. kube-scheduler selects an appropriate Worker Node for pending Pods.
+5. kubelet receives the workload assignment.
+6. containerd pulls the required container image and runs the container.
+7. The CNI plugin establishes Pod networking.
+8. Kubernetes Services provide access and communication to application workloads.
+
+## 8. RESOURCE AND WORKLOAD DISTRIBUTION
+
+Application workloads will be deployed on Worker Node 1 and Worker Node 2.
+
+The Control Plane node will primarily handle cluster management and orchestration. Workload distribution will be managed by Kubernetes scheduling based on resource availability and scheduling policies.
+
+## 9. HIGH AVAILABILITY AND FAULT RECOVERY
+
+The cluster includes two Worker Nodes to provide additional workload capacity and allow rescheduling of eligible workloads when a Worker Node becomes unavailable.
+
+Kubernetes recovery capabilities include:
+
+- Pod recreation when a managed Pod is deleted.
+- Workload rescheduling when sufficient cluster resources are available.
+- Node health monitoring through Kubernetes node status.
+- Replica-based application availability when configured.
+
+This infrastructure is a single-Control-Plane design. The Control Plane itself is not highly available and remains a potential single point of failure.
+
+## 10. IMPLEMENTATION PLAN
+
+1. Define the cluster architecture and resource requirements.
+2. Prepare virtual machines and networking.
+3. Provision operating systems and dependencies using Ansible.
+4. Initialize the Control Plane using kubeadm.
+5. Join Worker Node 1 and Worker Node 2 to the cluster.
+6. Install and validate the CNI networking plugin.
+7. Deploy test workloads and Kubernetes Services.
+8. Integrate PersistentVolume and PersistentVolumeClaim configurations.
+9. Validate node readiness, networking, persistence, scaling, and recovery.
+10. Collect evidence and prepare the final technical documentation.
+
+## 11. EXPECTED OUTCOME
+
+The expected outcome is a functional Kubernetes cluster containing one Control Plane and two Worker Nodes, with all nodes registered, network connectivity established, workloads successfully deployed, and basic fault-recovery scenarios validated.
+
+---
+
+**Document Owner:** Kubernetes Cluster Engineering — Group 4  
+**Design Stage:** Initial Architecture Planning  
+**Status:** Preliminary Design — Pending Infrastructure Integration

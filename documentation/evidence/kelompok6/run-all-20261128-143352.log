@@ -1,0 +1,119 @@
+
+[1;34m######## Pemeriksaan awal ########[0m
+kind-latihan-k6
+NAME                       STATUS   ROLES           AGE    VERSION
+latihan-k6-control-plane   Ready    control-plane   4d4h   v1.37.0
+latihan-k6-worker          Ready    <none>          4d4h   v1.37.0
+latihan-k6-worker2         Ready    <none>          4d4h   v1.37.0
+NAME                                                     READY   STATUS    RESTARTS      AGE
+blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km   1/1     Running   2 (21m ago)   34m
+monitoring-grafana-568b4d5754-mrgmz                      3/3     Running   0             21m
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w     1/1     Running   9 (20m ago)   4d4h
+monitoring-kube-state-metrics-748f77ddd9-nmgv4           1/1     Running   9 (20m ago)   4d4h
+monitoring-prometheus-node-exporter-d9gsl                1/1     Running   3 (23h ago)   4d4h
+monitoring-prometheus-node-exporter-rghsw                1/1     Running   5 (21m ago)   4d4h
+monitoring-prometheus-node-exporter-zcgw2                1/1     Running   3 (23h ago)   4d4h
+prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running   0             26m
+
+[1;34m######## No. 34 — Versi komponen, status target, aturan alert ########[0m
+# Status Prometheus — 2026-11-28 14:33:52 WIB
+
+## Release Helm (isi tabel Catatan versi di prometheus-design.md)
+NAME      	NAMESPACE 	REVISION	UPDATED                             	STATUS  	CHART                              	APP VERSION
+blackbox  	monitoring	2       	2026-11-28 13:59:23.170526 +0700 WIB	deployed	prometheus-blackbox-exporter-12.0.0	v0.29.1    
+monitoring	monitoring	3       	2026-11-28 13:51:48.330759 +0700 WIB	deployed	kube-prometheus-stack-94.2.0       	v0.95.2    
+
+## Versi Kubernetes
+Client Version: v1.37.2
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+
+## Image yang berjalan di namespace monitoring
+docker.io/grafana/grafana:13.3.2-distroless
+quay.io/kiwigrid/k8s-sidecar:2.14.3
+quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2
+quay.io/prometheus-operator/prometheus-operator:v0.95.2
+quay.io/prometheus/blackbox-exporter:v0.29.1
+quay.io/prometheus/node-exporter:v1.13.1-distroless
+quay.io/prometheus/prometheus:v3.16.0-distroless
+registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
+
+## Kesehatan target scrape (jumlah per status)
+  21 "health":"up"
+
+## Daftar job target
+"scrapePool":"probe/monitoring/customer-app-health"
+"scrapePool":"serviceMonitor/monitoring/monitoring-grafana/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-apiserver/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-coredns/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/1"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/2"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-operator/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/1"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-state-metrics/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-prometheus-node-exporter/0"
+
+## Aturan alert sti-vdc yang termuat
+"name":"AppEndpointDown"
+"name":"AppReplicasMismatch"
+"name":"KubeNodeNotReady"
+"name":"NodeDiskAlmostFull"
+"name":"NodeDiskIOSaturation"
+"name":"NodeHighCPU"
+"name":"NodeHighMemory"
+"name":"NodeHighNumberConntrackEntriesUsed"
+"name":"NodeNotReady"
+"name":"PodNotHealthy"
+"name":"PodRestartingTooOften"
+"name":"ScrapeTargetDown"
+"name":"sti-vdc.application"
+"name":"sti-vdc.monitoring"
+"name":"sti-vdc.node"
+
+## Alert yang sedang aktif (firing)
+   3 "alertname":"NodeClockNotSynchronising"
+   1 "alertname":"PrometheusNotConnectedToAlertmanagers"
+   1 "alertname":"Watchdog"
+
+[1;34m######## No. 34 — Uji idempotency (helm upgrade ulang tanpa perubahan) ########[0m
+# Uji idempotency — 2026-11-28 14:34:12
+Pod sebelum:
+blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km
+monitoring-grafana-568b4d5754-mrgmz
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w
+monitoring-kube-state-metrics-748f77ddd9-nmgv4
+monitoring-prometheus-node-exporter-d9gsl
+monitoring-prometheus-node-exporter-rghsw
+monitoring-prometheus-node-exporter-zcgw2
+prometheus-monitoring-kube-prometheus-prometheus-0
+
+Pod sesudah:
+blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km
+monitoring-grafana-568b4d5754-mrgmz
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w
+monitoring-kube-state-metrics-748f77ddd9-nmgv4
+monitoring-prometheus-node-exporter-d9gsl
+monitoring-prometheus-node-exporter-rghsw
+monitoring-prometheus-node-exporter-zcgw2
+prometheus-monitoring-kube-prometheus-prometheus-0
+
+HASIL: SAMA — tidak ada Pod yang dibuat ulang (idempotent)
+
+REVISION	UPDATED                 	STATUS    	CHART                       	APP VERSION	DESCRIPTION                                                                                                                                  
+1       	Tue Nov 24 10:09:27 2026	superseded	kube-prometheus-stack-93.9.0	v0.95.2    	Release "monitoring" failed: resource Deployment/monitoring/monitoring-grafana not ready. status: Failed, message: Progress deadline exceeded
+2       	Tue Nov 24 10:52:30 2026	superseded	kube-prometheus-stack-93.9.0	v0.95.2    	Upgrade complete                                                                                                                             
+3       	Sat Nov 28 13:51:48 2026	superseded	kube-prometheus-stack-94.2.0	v0.95.2    	Upgrade complete                                                                                                                             
+4       	Sat Nov 28 14:34:01 2026	deployed  	kube-prometheus-stack-94.2.0	v0.95.2    	Upgrade complete                                                                                                                             
+
+[1;34m######## RINGKASAN ########[0m
+34  OK   34_prometheus-status, 34_idempotency
+
+Log lengkap : documentation/evidence/kelompok6/run-all-20261128-143352.log
+Bukti teks  : documentation/evidence/kelompok6/  dan  security/results/  dan  testing/incidents/
+Selanjutnya :
+  1. Ambil screenshot sesuai documentation/evidence/kelompok6/SCREENSHOT-CHECKLIST.md
+  2. Lengkapi bagian bertanda "isi" di testing/incidents/INC-*.md
+  3. Isi tabel hasil & temuan di security/audit-report.md
+  4. Commit (lihat GIT-PANDUAN.md)

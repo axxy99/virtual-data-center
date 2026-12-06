@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <style>
+      .t  { font-size: 15px; font-weight: 700; fill: #111827; }
+      .s  { font-size: 12px; fill: #374151; }
+      .xs { font-size: 11px; fill: #4b5563; }
+      .lb { font-size: 11px; fill: #1f2937; font-style: italic; }
+      .frame { fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .vm  { fill: #f3f4f6; stroke: #6b7280; stroke-width: 1.2; }
+      .mon { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.2; }
+      .app { fill: #ecfdf5; stroke: #10b981; stroke-width: 1.2; }
+      .box { fill: #ffffff; stroke: #374151; stroke-width: 1.2; }
+      .key { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+      .opt { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.2; stroke-dasharray: 5 3; }
+      .ln  { stroke: #374151; stroke-width: 1.4; fill: none; marker-end: url(#arr); }
+      .lnb { stroke: #2563eb; stroke-width: 1.6; fill: none; marker-end: url(#arrb); }
+      .lnd { stroke: #6b7280; stroke-width: 1.2; fill: none; stroke-dasharray: 5 3; marker-end: url(#arr); }
+    </style>
+  </defs>
+
+  <rect width="1280" height="820" fill="#ffffff"/>
+  <text x="30" y="38" font-size="20" font-weight="700" fill="#111827">Arsitektur Monitoring — Virtual Data Center STI Digital Services</text>
+  <text x="30" y="58" class="s">Kelompok 6 · Perancang: No. 33 Muhammad Aziz Baihaqi · Prometheus mengambil (pull) metrik setiap 30 detik</text>
+
+  <!-- Cluster frame -->
+  <rect x="30" y="72" width="960" height="728" rx="12" class="frame"/>
+  <text x="46" y="92" class="xs">Kubernetes Cluster — 3 VM Vagrant, jaringan privat 192.168.56.0/24</text>
+
+  <!-- VM row -->
+  <g>
+    <rect x="50" y="104" width="290" height="160" rx="8" class="vm"/>
+    <text x="64" y="126" class="t">dc-control</text><text x="200" y="126" class="xs">192.168.56.10</text>
+    <rect x="64" y="140" width="125" height="48" rx="5" class="box"/><text x="74" y="160" class="s">node-exporter</text><text x="74" y="177" class="xs">:9100 · metrik OS</text>
+    <rect x="200" y="140" width="125" height="48" rx="5" class="box"/><text x="210" y="160" class="s">kubelet/cAdvisor</text><text x="210" y="177" class="xs">:10250 · container</text>
+    <rect x="64" y="200" width="261" height="48" rx="5" class="box"/><text x="74" y="220" class="s">kube-apiserver :6443 · etcd</text><text x="74" y="237" class="xs">sumber status objek Kubernetes</text>
+  </g>
+  <g>
+    <rect x="360" y="104" width="290" height="160" rx="8" class="vm"/>
+    <text x="374" y="126" class="t">dc-worker1</text><text x="510" y="126" class="xs">192.168.56.11</text>
+    <rect x="374" y="140" width="125" height="48" rx="5" class="box"/><text x="384" y="160" class="s">node-exporter</text><text x="384" y="177" class="xs">:9100 · metrik OS</text>
+    <rect x="510" y="140" width="125" height="48" rx="5" class="box"/><text x="520" y="160" class="s">kubelet/cAdvisor</text><text x="520" y="177" class="xs">:10250 · container</text>
+    <text x="374" y="230" class="xs">Pod aplikasi &amp; monitoring dijadwalkan</text><text x="374" y="246" class="xs">oleh scheduler di worker</text>
+  </g>
+  <g>
+    <rect x="670" y="104" width="290" height="160" rx="8" class="vm"/>
+    <text x="684" y="126" class="t">dc-worker2</text><text x="820" y="126" class="xs">192.168.56.12</text>
+    <rect x="684" y="140" width="125" height="48" rx="5" class="box"/><text x="694" y="160" class="s">node-exporter</text><text x="694" y="177" class="xs">:9100 · metrik OS</text>
+    <rect x="820" y="140" width="125" height="48" rx="5" class="box"/><text x="830" y="160" class="s">kubelet/cAdvisor</text><text x="830" y="177" class="xs">:10250 · container</text>
+    <text x="684" y="230" class="xs">Pod aplikasi &amp; monitoring dijadwalkan</text><text x="684" y="246" class="xs">oleh scheduler di worker</text>
+  </g>
+
+  <!-- Monitoring namespace -->
+  <rect x="50" y="300" width="910" height="255" rx="10" class="mon"/>
+  <text x="198" y="547" class="t" fill="#1d4ed8">Namespace: monitoring</text>
+  <text x="700" y="545" class="xs">Helm: kube-prometheus-stack + blackbox-exporter</text>
+
+  <rect x="80" y="340" width="210" height="62" rx="6" class="box"/>
+  <text x="92" y="362" class="s" font-weight="700">kube-state-metrics :8080</text>
+  <text x="92" y="380" class="xs">status Node, Pod, Deployment,</text><text x="92" y="394" class="xs">replika, restart</text>
+
+  <rect x="80" y="455" width="210" height="62" rx="6" class="box"/>
+  <text x="92" y="477" class="s" font-weight="700">blackbox-exporter :9115</text>
+  <text x="92" y="495" class="xs">uji HTTP GET /health aplikasi</text><text x="92" y="509" class="xs">→ probe_success, waktu respons</text>
+
+  <rect x="380" y="355" width="210" height="110" rx="8" class="key"/>
+  <text x="394" y="380" font-size="16" font-weight="700" fill="#1e3a8a">Prometheus :9090</text>
+  <text x="394" y="400" class="xs">scrape semua target tiap 30 dtk</text>
+  <text x="394" y="416" class="xs">simpan time series (retensi 3 hari)</text>
+  <text x="394" y="432" class="xs">evaluasi 9 aturan alert</text>
+  <text x="394" y="452" class="xs">NodePort 30900</text>
+
+  <rect x="380" y="490" width="210" height="45" rx="6" class="box"/>
+  <text x="392" y="510" class="s">Prometheus Operator</text><text x="392" y="526" class="xs">ServiceMonitor · Probe · Rule</text>
+
+  <rect x="700" y="340" width="235" height="72" rx="6" class="box"/>
+  <text x="712" y="362" class="s" font-weight="700">Grafana :3000</text>
+  <text x="712" y="380" class="xs">dashboard STI Overview (JSON di Git,</text><text x="712" y="394" class="xs">dimuat dari ConfigMap) · NodePort 30300</text>
+
+  <rect x="700" y="455" width="235" height="62" rx="6" class="opt"/>
+  <text x="712" y="477" class="s">Alertmanager (opsional)</text>
+  <text x="712" y="495" class="xs">dimatikan saat RAM terbatas;</text><text x="712" y="509" class="xs">status alert dilihat di Prometheus</text>
+
+  <!-- App namespace -->
+  <rect x="50" y="590" width="910" height="190" rx="10" class="app"/>
+  <text x="300" y="614" class="t" fill="#047857">Namespace aplikasi (Kelompok 5) — customer-app</text>
+  <rect x="80" y="650" width="210" height="62" rx="6" class="box"/>
+  <text x="92" y="674" class="s" font-weight="700">Service customer-app</text><text x="92" y="692" class="xs">menyeimbangkan ke semua replika</text>
+  <rect x="380" y="632" width="210" height="46" rx="6" class="box"/><text x="392" y="660" class="s">Pod customer-app #1</text>
+  <rect x="380" y="700" width="210" height="46" rx="6" class="box"/><text x="392" y="728" class="s">Pod customer-app #2</text>
+  <rect x="700" y="660" width="235" height="62" rx="6" class="box"/>
+  <text x="712" y="684" class="s" font-weight="700">PersistentVolumeClaim</text><text x="712" y="702" class="xs">data pelanggan (dicadangkan No. 37)</text>
+
+  <!-- Arrows: nodes -> Prometheus -->
+  <path class="lnb" d="M195,264 C195,320 420,320 440,353"/>
+  <path class="lnb" d="M505,264 L485,353"/>
+  <path class="lnb" d="M815,264 C815,320 560,320 530,353"/>
+  <text x="560" y="292" class="lb">metrik OS &amp; container (scrape)</text>
+
+  <!-- apiserver -> KSM -->
+  <path class="ln" d="M110,248 L130,338"/>
+  <text x="128" y="290" class="lb">baca objek K8s</text>
+  <!-- KSM -> Prometheus -->
+  <path class="lnb" d="M290,372 L378,390"/>
+  <!-- blackbox -> Prometheus -->
+  <path class="lnb" d="M290,480 L378,440"/>
+  <text x="296" y="475" class="lb">probe_success</text>
+  <!-- blackbox -> Service -->
+  <path class="ln" d="M185,517 L185,648"/>
+  <text x="192" y="575" class="lb">HTTP GET /health</text>
+  <!-- Service -> Pods -->
+  <path class="ln" d="M290,672 L378,656"/>
+  <path class="ln" d="M290,690 L378,722"/>
+  <!-- Pods -> PVC -->
+  <path class="ln" d="M590,656 L698,682"/>
+  <path class="ln" d="M590,722 L698,700"/>
+  <!-- Operator -> Prometheus -->
+  <path class="lnd" d="M485,490 L485,467"/>
+  <!-- Prometheus -> Grafana -->
+  <path class="lnb" d="M590,390 L698,376"/>
+  <text x="610" y="372" class="lb">PromQL</text>
+  <!-- Prometheus -> Alertmanager -->
+  <path class="lnd" d="M590,445 L698,480"/>
+  <text x="612" y="478" class="lb">alert</text>
+
+  <!-- Admin -->
+  <rect x="1030" y="350" width="220" height="90" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="1044" y="376" class="t">Administrator / Dosen</text>
+  <text x="1044" y="396" class="xs">browser di laptop host</text>
+  <text x="1044" y="414" class="xs">akun admin (K6) / viewer</text>
+  <path class="ln" d="M1030,378 L937,376"/>
+  <text x="944" y="368" class="lb">:30300</text>
+  <path class="ln" d="M1030,428 L592,430"/>
+  <text x="944" y="424" class="lb">:30900</text>
+
+  <!-- Legend -->
+  <g transform="translate(1030,500)">
+    <text x="0" y="0" class="s" font-weight="700">Keterangan</text>
+    <line x1="0" y1="20" x2="40" y2="20" class="lnb"/><text x="50" y="24" class="xs">aliran metrik ke Prometheus</text>
+    <line x1="0" y1="42" x2="40" y2="42" class="ln"/><text x="50" y="46" class="xs">akses / pemeriksaan</text>
+    <line x1="0" y1="64" x2="40" y2="64" class="lnd"/><text x="50" y="68" class="xs">pengelolaan / opsional</text>
+    <rect x="0" y="82" width="22" height="14" class="vm"/><text x="30" y="94" class="xs">Virtual machine (K1)</text>
+    <rect x="0" y="104" width="22" height="14" class="mon"/><text x="30" y="116" class="xs">Komponen Kelompok 6</text>
+    <rect x="0" y="126" width="22" height="14" class="app"/><text x="30" y="138" class="xs">Aplikasi (K3 &amp; K5)</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3ZjA4ZjZhMi00NGEyLTRkNDAtYWIyZC1iZDYxOTQxYjJmMDYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGf4oF9tdSyAn+CpKHxyNj0AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowNzA1OGIwYy02Mzk3LTQ5MjQtOWY1MS05YWZjMTQyYmQyYmFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNogTUE0J1CJdxtGlKxAoiIXgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggo3UClOBmTK9/uSCaPiCk+W59joB6hmGasus6nO+GdBGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaL9WD00mFcU4uH9ghmzY1B4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMdrFWswwKEMqV9LJbEEppXc3MmqCefc22QGCj3VlySRZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSb9Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjdmMDhmNmEyLTQ0YTItNGQ0MC1hYjJkLWJkNjE5NDFiMmYwNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjM2MjUyMTQ2LTE0YjYtNDU3Zi1hNzUzLTk5ZDcxZjBkODViNnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCjdQKU4GZMr3+5IJo+IKT5bn2OgHqGYZqy6zqc74Z0EaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggR6oxyG45vemEJUxqksiqawEO/gKXMpMABZgQnL91oQmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggfSaLu95mGwqTBqJA0CSWr5MA7Mg832w/u/uxHzPr/sJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMXU0OqSue/KS1iMrBgKAqfX3nNyHKoxEZbt78lij3X6ms3fSOStp1N2vKv5O959hj3cmEeTXMxU+xLNqnlvbH8=</c2pa:manifest></metadata></svg>

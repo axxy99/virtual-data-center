@@ -44,6 +44,7 @@ bash testing/simulate.sh TC-14          # backup → hapus data uji → restore 
 | 4 | Backup aplikasi (K3 + K5) | SQLite `/app/data/customers.db`, namespace `default`, label `app=nusantara-customer`, container `customer-app` | `lib.sh`, `backup.sh`, `restore.sh`: mode baru **`APP_STORAGE=sqlite`** memakai SQLite Online Backup API lewat `python3` di container (image tidak punya CLI `sqlite3`); cek `integrity_check`; restore menyimpan dulu kondisi lama (`pre-restore-*.db`) |
 | 5 | Simulasi TC-14 | data SQLite | `simulate.sh`: TC-14 otomatis untuk SQLite (3 baris uji `@uji-tc14.test`) |
 | 6 | Storage Grafana (K4: tanpa StorageClass dinamis) | PV statis hostPath | **baru** `grafana-pv.sh` (deteksi otomatis node control plane, `dc-*` atau `vdc-*`) + `values-sistem-asli.yaml` |
+| 6b | Storage Prometheus (temuan TC-13, 6 Des) | PV statis hostPath `prometheus-pv` 3Gi di `/mnt/vdc-storage/prometheus` | `grafana-pv.sh` membuat PV kedua; `values-sistem-asli.yaml` §1b: `storageSpec` + initContainer `chown 1000:2000` (diperiksa `helm template` 6 Des, belum di K4) |
 | 7 | Bentrok port 9100 (node_exporter Docker K2) | K2/K3 memakai 9100 | `values-sistem-asli.yaml`: node-exporter K6 → **9101** |
 | 8 | Firewall UFW (role security K2/K3) | default deny incoming | **baru** `security/ufw-monitoring.sh` |
 | 9 | Audit image (K5) | `docker.io/zakiafwanda/nusantara-customer:v1.0.0` | `config/sistem-asli.env` → `IMAGES` untuk `run-audit.sh` |

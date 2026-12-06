@@ -279,6 +279,7 @@ Verifikasi tanpa cluster asli: `helm template` chart 94.2.0 dengan overlay mengh
 | TC-08 (6 Des) | Replika 2 → 1 (ditahan 90 detik) → 2 | Penurunan replika terlihat di dashboard | seketika | 6 detik | BERHASIL; grafik M-09 turun ke 1 lalu naik | `TC-08_20261206-225643/` |
 | TC-06 (6 Des) | Worker tidak tersedia | Alert NodeNotReady, Grafana tetap tersedia | kubectl 47 detik; alert FIRING 105 detik setelah NotReady | 6 detik setelah node dinyalakan | **BERHASIL** (uji ulang ke-3 setelah perbaikan) | `TC-06_20261206-225944/` |
 | TC-13 (6 Des) | Monitoring dihentikan | Gangguan diketahui dan dipulihkan | seketika | Grafana 16 detik, Prometheus 20 detik | BERHASIL dengan **temuan**: seluruh riwayat metrik hilang | `TC-13_20261206-225213/` |
+| TC-13 ulang (6 Des 23:44, setelah PVC Prometheus) | Monitoring dihentikan | Riwayat metrik tetap ada setelah Pod Prometheus dibuat ulang | seketika | Grafana 15 detik, Prometheus 21 detik | **BERHASIL** — riwayat utuh, temuan teratasi | `TC-13_20261206-234419/` |
 | TC-15 (6 Des) | Gangguan gabungan | Diagnosis berlapis dan pemulihan | 57 detik | 21 detik setelah diagnosis | BERHASIL | `TC-15_20261206-225400/` |
 
 Waktu diambil dari tabel di setiap `testing/incidents/INC-*-TC-xx.md`.
@@ -309,6 +310,9 @@ Screenshot berikut diambil pada uji ulang 6 Desember 2026 (simulasi dijalankan t
 ![Gambar 5.8](../evidence/kelompok6/35_dashboard-gap.png)
 *Gambar 5.8 — TC-13: setelah Prometheus dibuat ulang, grafik hanya berisi data sejak ±22:53 (riwayat sebelumnya hilang).*
 
+![Gambar 5.8a](../evidence/kelompok6/35_dashboard-setelah-perbaikan-TC13.png)
+*Gambar 5.8a — TC-13 ulang setelah PVC Prometheus: grafik tetap berisi data sejak ±23:38, hanya ada celah singkat saat Prometheus mati.*
+
 ![Gambar 5.9](../evidence/kelompok6/37_TC14_1_data-awal.png)
 *Gambar 5.9 — TC-14: data uji tersedia (HTTP 200).*
 
@@ -333,7 +337,8 @@ Screenshot berikut diambil pada uji ulang 6 Desember 2026 (simulasi dijalankan t
 | Temuan TC-06 (SPOF monitoring) | Worker mati → alert NodeNotReady tidak menyala, Grafana tidak dapat diakses | Komponen inti monitoring menumpuk di satu worker | Dipindah ke control plane (`nodeSelector` + toleration); uji ulang 30 Nov: alert menyala (`33_34_35_perbaikan-20261130-144449.txt`) |
 | Temuan audit F-07 | Akun viewer Grafana hilang setelah Pod dibuat ulang | Grafana tanpa penyimpanan persisten | `grafana.persistence` 1 Gi; uji ulang: viewer tetap ada (`35_uji-dashboard-sebagai-kode-20261130-144807.txt`) |
 | Uji idempotency | Instalasi ulang membuat Pod baru (`34_idempotency-20261128-135132.txt`: BERBEDA) | Versi chart tidak dikunci; Helm mengambil chart terbaru (93.9.0 → 94.2.0) | Versi dikunci `--version 94.2.0`; uji ulang SAMA (`34_idempotency-20261128-143352.txt`) |
-| Tabel "Status node" tampak merah (6 Des) | Kolom nama node berlatar merah walau node sehat | Pewarnaan `color-background` berlaku ke semua kolom, termasuk teks | *Override* `byType: string` → `cellOptions: a
+| Tabel "Status node" tampak merah (6 Des) | Kolom nama node berlatar merah walau node sehat | Pewarnaan `color-background` berlaku ke semua kolom, termasuk teks | *Override* `byType: string` → `cellOptions: auto` di `dashboard-sti-overview.json`; hanya kolom Ready yang diwarnai |
+| Temuan TC-13 (6 Des) | Setelah Pod Prometheus dihapus, seluruh riwayat metrik hilang (bukan hanya celah selama gangguan) | `storageSpec` Prometheus masih dikomentari → TSDB di volume sementara Pod | `storageSpec` PVC 3 Gi di `values.yaml` (+ PV statis `prometheus-pv` untuk sistem asli); uji ulang 23:44: riwayat utuh (`34_35_prometheus-persisten-20261206-233919.txt`, Gambar 5.8a) |
 | Profil asli terpasang ke lab (30 Nov 21:26) | `helm upgrade` gagal: PVC `monitoring-grafana` tidak dapat diubah | Profil `config/sistem-asli.env` masih aktif (`export VDC_ENV`) saat kubectl mengarah ke lab kind; StorageClass PVC tidak boleh diganti setelah dibuat | `unset VDC_ENV` lalu instal ulang profil lab (revisi 7 `deployed`, data Grafana utuh); `install.sh` dan `grafana-pv.sh` kini menolak profil asli pada konteks `kind-*` |
 
 Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-error.md`.
@@ -365,7 +370,7 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 7. **Keterbatasan lab.** Kedua replika aplikasi dummy berada di satu node (`local-path`), swap aktif di node kind, dan alert `NodeClockNotSynchronising` muncul karena jam container kind.
 8. **Integrasi antarkelompok.** Pemeriksaan file K1–K5 menunjukkan bahwa masalah terbesar bukan pada komponen tiap kelompok, melainkan pada ketidakseragaman antarkelompok: dua cluster berbeda, nama host `dc-*` vs `vdc-*`, identitas aplikasi K3 vs K5, dan dua stack monitoring. K6 menangani ini dengan profil konfigurasi terpusat sehingga perubahan nilai cukup di satu file.
 9. **Ketersediaan aplikasi di sistem asli.** Aplikasi berjalan 2 replika, tetapi karena data SQLite berada di PV hostPath `dc-worker1`, kedua Pod selalu di node itu. Matinya `dc-worker1` akan menghentikan aplikasi sepenuhnya dan akan terdeteksi alert `AppEndpointDown`; ini batas rancangan aplikasi, bukan monitoring.
-10. **Persistensi data monitoring (temuan TC-13, 6 Des).** Prometheus belum memakai penyimpanan persisten (`storageSpec` masih dikomentari), sehingga menghapus atau menjadwal ulang Pod Prometheus menghapus **seluruh** riwayat metrik, bukan hanya membuat celah selama gangguan (Gambar 5.8; sampel pertama setelah uji pukul 22:53:42). Dampaknya, data tren dan bukti insiden sebelumnya hilang. Rekomendasi: aktifkan `storageSpec` (PVC 5 Gi) di sistem asli setelah K4 menyediakan StorageClass; Grafana sudah memakai PVC dan terbukti mempertahankan dashboard serta akun `viewer`.uto` di `dashboard-sti-overview.json`; hanya kolom Ready yang diwarnai |
+10. **Persistensi data monitoring (temuan TC-13, 6 Des).** Uji TC-13 pukul 22:52 menunjukkan Prometheus belum memakai penyimpanan persisten (`storageSpec` masih dikomentari), sehingga menghapus Pod Prometheus menghapus **seluruh** riwayat metrik, bukan hanya membuat celah selama gangguan (Gambar 5.8; sampel pertama setelah uji pukul 22:53:42). Perbaikan: `storageSpec` diaktifkan (PVC 3 Gi, lebih besar dari `retentionSize` 2 GB). Uji ulang pukul 23:44 membuktikan riwayat tetap utuh: sampel paling awal tetap ±23:38 walaupun Pod dibuat ulang pukul 23:44:41; yang tersisa hanya celah ±21 detik selama Prometheus mati (Gambar 5.8a). Untuk sistem asli, PVC diikat ke PV statis hostPath `prometheus-pv` di control plane (sudah diperiksa dengan `helm template`, belum diuji di cluster K4).
 
 ---
 
@@ -381,7 +386,7 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 ### 6.2 Saran Pengembangan
 1. Monitoring di luar cluster (atau Prometheus kedua) agar kegagalan control plane juga terdeteksi.
 2. Mengaktifkan Alertmanager dengan notifikasi ke Telegram/email.
-3. Mengaktifkan penyimpanan persisten Prometheus (`storageSpec`, PVC) agar riwayat metrik tidak hilang saat Pod dibuat ulang (temuan TC-13), lalu Prometheus high availability dan penyimpanan metrik jangka panjang.
+3. Menerapkan PVC Prometheus (sudah terbukti di lab, temuan TC-13) di cluster K4, lalu Prometheus high availability dan penyimpanan metrik jangka panjang (remote storage/backup TSDB).
 4. Pemindaian image otomatis di proses build dan Pod Security Admission.
 5. Backup offsite terenkripsi (misalnya Velero ke object storage) dan uji restore terjadwal.
 6. Akses dashboard melalui Ingress dengan TLS.

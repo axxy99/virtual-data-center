@@ -20,7 +20,9 @@ Simpan di folder ini dengan nama persis seperti kolom **Nama file**, agar mudah 
 - Password akun Grafana `viewer` di-reset pada 6 Des dan disimpan di `monitoring/.grafana-viewer-password` (di-gitignore).
 - Temuan TC-13: Prometheus di lab tidak memakai penyimpanan permanen (`storageSpec` dinonaktifkan di `values.yaml`),
   sehingga menghapus Pod Prometheus menghapus **seluruh** riwayat metrik, bukan hanya membuat celah singkat
-  (terlihat di `35_dashboard-gap.png`). Catat di laporan insiden TC-13 dan aktifkan `storageSpec` di sistem asli bila K4 menyediakan StorageClass.
+  (terlihat di `35_dashboard-gap.png`). **Sudah diperbaiki 6 Des 23:39:** `storageSpec` PVC 3Gi diaktifkan; uji ulang TC-13 (23:44)
+  membuktikan riwayat tetap utuh → `35_dashboard-setelah-perbaikan-TC13.png`, `34_35_prometheus-persisten-20261206-233919.txt`,
+  `testing/incidents/INC-20261206-234419-TC-13.md`.
 
 ## No. 33 — Muhammad Aziz Baihaqi (arsitektur & metrik)
 

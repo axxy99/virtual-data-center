@@ -1,0 +1,52 @@
+
+========== Identitas ==========
+Host   : latihan-k6-control-plane
+Waktu  : 2026-11-28 07:04:47 UTC
+OS     : Debian GNU/Linux 13 (trixie)
+Kernel : 7.0.14-linuxkit
+
+========== V-01 / V-02 Konfigurasi SSH ==========
+sshd tidak terpasang di node ini.
+
+========== V-03 Firewall ==========
+ufw / firewalld tidak ditemukan.
+
+========== V-04 / V-05 Port yang mendengarkan ==========
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                  
+udp   UNCONN 0      0         127.0.0.11:56235      0.0.0.0:*                                            
+tcp   LISTEN 0      4096       127.0.0.1:2379       0.0.0.0:*    users:(("etcd",pid=559,fd=7))           
+tcp   LISTEN 0      4096       127.0.0.1:2381       0.0.0.0:*    users:(("etcd",pid=559,fd=13))          
+tcp   LISTEN 0      4096       127.0.0.1:10249      0.0.0.0:*    users:(("kube-proxy",pid=1118,fd=13))   
+tcp   LISTEN 0      4096       127.0.0.1:10248      0.0.0.0:*    users:(("kubelet",pid=209,fd=25))       
+tcp   LISTEN 0      4096       127.0.0.1:10259      0.0.0.0:*    users:(("kube-scheduler",pid=601,fd=4)) 
+tcp   LISTEN 0      4096       127.0.0.1:10257      0.0.0.0:*    users:(("kube-controller",pid=615,fd=4))
+tcp   LISTEN 0      4096      172.29.0.3:2379       0.0.0.0:*    users:(("etcd",pid=559,fd=8))           
+tcp   LISTEN 0      4096      172.29.0.3:2380       0.0.0.0:*    users:(("etcd",pid=559,fd=4))           
+tcp   LISTEN 0      4096       127.0.0.1:34265      0.0.0.0:*    users:(("containerd",pid=122,fd=15))    
+tcp   LISTEN 0      4096      127.0.0.11:45153      0.0.0.0:*                                            
+tcp   LISTEN 0      4096               *:6443             *:*    users:(("kube-apiserver",pid=567,fd=4)) 
+tcp   LISTEN 0      4096               *:10250            *:*    users:(("kubelet",pid=209,fd=26))       
+tcp   LISTEN 0      4096               *:10256            *:*    users:(("kube-proxy",pid=1118,fd=11))   
+tcp   LISTEN 0      4096               *:9100             *:*    users:(("node_exporter",pid=1243,fd=4)) 
+
+========== V-07 Pengguna dengan sudo ==========
+sudo:x:27:
+
+========== V-08 Paket yang dapat diperbarui ==========
+Jumlah paket: 0
+
+========== V-09 Swap ==========
+NAME          TYPE  SIZE USED PRIO
+/var/lib/swap file 1024M   0B   -1
+
+========== Layanan Kubernetes ==========
+kubelet      active
+containerd   active
+docker       inactive
+
+========== V-10 Lynis ==========
+[2C- Checking vulnerable packages[29C [ WARNING ]
+  Warnings (1):
+  Suggestions (38):
+  Hardening index : 65 [#############       ]
+  Tests performed : 244

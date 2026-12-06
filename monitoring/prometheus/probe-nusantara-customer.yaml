@@ -1,0 +1,29 @@
+# Probe ketersediaan /health aplikasi Nusantara Customer (SISTEM ASLI) — Kelompok 6 (No. 34)
+# Nilai dari HANDOVER KELOMPOK 5 (deployment nyata di cluster K4, 1 Des 2026):
+#   namespace default · Service nusantara-customer-service · port 8080 · path /health
+#   (NodePort 30080 untuk browser; probe memakai DNS Service internal agar tidak
+#    bergantung pada satu IP node)
+# Salinan: documentation/integrasi/dari-kelompok-lain/K5-deployment/handover-ke-kelompok6.md
+#
+# Menghasilkan probe_success{job="nusantara-customer-health"} dan probe_duration_seconds.
+# Dipasang otomatis oleh install.sh bila VDC_PROFILE=asli (config/sistem-asli.env).
+# Lab kind tetap memakai probe-customer-app.yaml.
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: nusantara-customer-health
+  namespace: monitoring
+  labels:
+    vdc/owner: kelompok-6
+spec:
+  jobName: nusantara-customer-health
+  interval: 30s
+  module: http_2xx
+  prober:
+    url: blackbox-prometheus-blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - http://nusantara-customer-service.default.svc.cluster.local:8080/health
+      labels:
+        app: nusantara-customer

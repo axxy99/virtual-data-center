@@ -1,0 +1,45 @@
+# 3-sesudah — 2026-12-06 22:45:52 WIB
+
+## Node
+NAME                       STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+latihan-k6-control-plane   Ready    control-plane   12d   v1.37.0   172.29.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker          Ready    <none>          12d   v1.37.0   172.29.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker2         Ready    <none>          12d   v1.37.0   172.29.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+## Aplikasi (default)
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES              SELECTOR
+deployment.apps/customer-app   2/2     2            2           12d   web          nginx:1.27-alpine   app=customer-app
+
+NAME                                READY   STATUS    RESTARTS      AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/customer-app-7f779f6b5c-g9ntw   1/1     Running   0             3s    10.244.1.6   latihan-k6-worker2   <none>           <none>
+pod/customer-app-7f779f6b5c-sxtwc   1/1     Running   3 (48m ago)   8d    10.244.1.2   latihan-k6-worker2   <none>           <none>
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/customer-app   NodePort    10.96.157.10   <none>        80:30080/TCP   12d   app=customer-app
+service/kubernetes     ClusterIP   10.96.0.1      <none>        443/TCP        12d   <none>
+
+NAME                     ENDPOINTS                     AGE
+endpoints/customer-app   10.244.1.2:80,10.244.1.6:80   12d
+endpoints/kubernetes     172.29.0.4:6443               12d
+
+## Pod tidak Running (seluruh cluster)
+NAMESPACE            NAME                                                     READY   STATUS    RESTARTS       AGE
+
+## Monitoring
+NAME                                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/blackbox-prometheus-blackbox-exporter   1/1     1            1           12d
+deployment.apps/monitoring-grafana                      1/1     1            1           12d
+deployment.apps/monitoring-kube-prometheus-operator     1/1     1            1           12d
+deployment.apps/monitoring-kube-state-metrics           1/1     1            1           12d
+
+NAME                                                                READY   AGE
+statefulset.apps/prometheus-monitoring-kube-prometheus-prometheus   1/1     12d
+
+## Metrik Prometheus
+sum(kube_node_status_condition{condition="Ready",status="true"}) => {} = 3 
+probe_success{job=~".*customer-app.*"} => {"__name__":"probe_success","app":"customer-app","instance":"http://customer-app.default.svc.cluster.local/health","job":"customer-app-health","namespace":"monitoring"} = 1 
+kube_deployment_status_replicas_available{namespace="default",deployment="customer-app"} => {"__name__":"kube_deployment_status_replicas_available","container":"kube-state-metrics","deployment":"customer-app","endpoint":"http","instance":"10.244.0.6:8080","job":"kube-state-metrics","namespace":"default","pod":"monitoring-kube-state-metrics-85b597c6f8-k97fj","service":"monitoring-kube-state-metrics"} = 2 
+ALERTS{alertstate="firing"} => {"__name__":"ALERTS","alertname":"Watchdog","alertstate":"firing","severity":"none"} = 1 {"__name__":"ALERTS","alertname":"NodeClockNotSynchronising","alertstate":"firing","container":"node-exporter","endpoint":"http-metrics","instance":"172.29.0.4:9100","job":"node-exporter","namespace":"monitoring","pod":"monitoring-prometheus-node-exporter-45hn8","service":"monitoring-prometheus-node-exporter","severity":"warning"} = 1 {"__name__":"ALERTS","alertname":"NodeClockNotSynchronising","alertstate":"firing","container":"node-exporter","endpoint":"http-metrics","instance":"172.29.0.3:9100","job":"node-exporter","namespace":"monitoring","pod":"monitoring-prometheus-node-exporter-swvpj","service":"monitoring-prometheus-node-exporter","severity":"warning"} = 1 {"__name__":"ALERTS","alertname":"PrometheusNotConnectedToAlertmanagers","alertstate":"firing","container":"prometheus","endpoint":"http-web","instance":"10.244.0.4:9090","job":"monitoring-kube-prometheus-prometheus","namespace":"monitoring","pod":"prometheus-monitoring-kube-prometheus-prometheus-0","service":"monitoring-kube-prometheus-prometheus","severity":"warning"} = 1 {"__name__":"ALERTS","alertname":"NodeClockNotSynchronising","alertstate":"firing","container":"node-exporter","endpoint":"http-metrics","instance":"172.29.0.2:9100","job":"node-exporter","namespace":"monitoring","pod":"monitoring-prometheus-node-exporter-swrkk","service":"monitoring-prometheus-node-exporter","severity":"warning"} = 1 
+
+## Grafana /api/health: HTTP 200

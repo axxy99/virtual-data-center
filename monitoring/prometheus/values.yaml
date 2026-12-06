@@ -1,0 +1,133 @@
+# Konfigurasi kube-prometheus-stack — Kelompok 6
+# Penanggung jawab: No. 34 Jenifer Magdalena
+# Dipasang dengan: monitoring/prometheus/install.sh
+# Rancangan dan alasan setiap nilai: monitoring/prometheus/prometheus-design.md
+
+# ---------------------------------------------------------------- Penempatan komponen
+# Temuan simulasi TC-06 (28 Nov 2026): kube-state-metrics, Grafana, blackbox, dan
+# Operator berada di satu worker. Ketika worker itu mati, monitoring ikut "buta"
+# dan alert NodeNotReady tidak pernah menyala (single point of failure).
+# Perbaikan: komponen inti monitoring dijadwalkan di node control plane.
+# - Worker mana pun mati  → monitoring tetap berjalan dan melaporkannya.
+# - Control plane mati    → seluruh cluster lumpuh, jadi tidak ada kerugian tambahan.
+# Konsekuensi: VM control plane butuh RAM lebih besar (rekomendasi ≥ 4 GB, lihat
+# monitoring-architecture.md §9). node-exporter tetap berjalan di semua node.
+
+# ---------------------------------------------------------------- Prometheus
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30900
+  prometheusSpec:
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    retention: 3d
+    retentionSize: 2GB
+    # Ambil SEMUA ServiceMonitor/PodMonitor/Probe/PrometheusRule di cluster,
+    # tidak hanya yang berlabel release=monitoring.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+      limits: { memory: 1Gi }
+    # Penempatan di control plane — lihat catatan "Penempatan komponen" di bawah
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    tolerations:
+      - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
+    # Penyimpanan persisten TSDB — temuan TC-13 (6 Des 2026): tanpa ini database
+    # Prometheus berada di volume sementara Pod, sehingga menghapus/menjadwal ulang
+    # Pod Prometheus menghapus SELURUH riwayat metrik.
+    # Lab kind: StorageClass default (standard / local-path).
+    # Sistem asli: values-sistem-asli.yaml mengganti storageClassName ke PV statis
+    # vdc-monitoring-local yang dibuat grafana-pv.sh. Ukuran 3Gi > retentionSize 2GB.
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 3Gi
+
+# ---------------------------------------------------------------- Grafana
+grafana:
+  service:
+    type: NodePort
+    nodePort: 30300
+  # Password admin TIDAK memakai bawaan; dibuat oleh install.sh di Secret ini
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  # Dashboard disimpan sebagai kode: ConfigMap berlabel grafana_dashboard=1
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+  # 256Mi terlalu kecil: di lab Grafana restart dan helm gagal menunggu
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 512Mi }
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
+  # Temuan audit F-07: tanpa penyimpanan persisten, akun pengguna (mis. viewer)
+  # hilang setiap Pod Grafana dibuat ulang. Membutuhkan StorageClass (K4).
+  persistence:
+    enabled: true
+    size: 1Gi
+
+# ---------------------------------------------------------------- Alertmanager
+# Dimatikan untuk menghemat RAM. Status alert tetap terlihat di Prometheus → Alerts.
+alertmanager:
+  enabled: false
+
+# ---------------------------------------------------------------- Operator & exporter
+prometheusOperator:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 128Mi }
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 64Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 128Mi }
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }
+
+# ---------------------------------------------------------------- Komponen control plane
+# Pada cluster kubeadm (dan kind), controller-manager, scheduler, etcd, dan
+# kube-proxy hanya membuka metrik di 127.0.0.1 sehingga target-nya selalu DOWN.
+# Pilihan B pada prometheus-design.md §5: nonaktifkan sampai disepakati dengan K4.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeProxy: false

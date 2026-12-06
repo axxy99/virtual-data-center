@@ -1,0 +1,58 @@
+# Status Prometheus — 2026-11-28 13:51:33 WIB
+
+## Release Helm (isi tabel Catatan versi di prometheus-design.md)
+NAME      	NAMESPACE 	REVISION	UPDATED                             	STATUS  	CHART                               	APP VERSION
+blackbox  	monitoring	1       	2026-11-24 10:52:53.990281 +0700 WIB	deployed	prometheus-blackbox-exporter-11.22.0	v0.29.1    
+monitoring	monitoring	2       	2026-11-24 10:52:30.686646 +0700 WIB	deployed	kube-prometheus-stack-93.9.0        	v0.95.2    
+
+## Versi Kubernetes
+Client Version: v1.37.2
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+
+## Image yang berjalan di namespace monitoring
+docker.io/grafana/grafana:13.3.1-distroless
+quay.io/kiwigrid/k8s-sidecar:2.14.3
+quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2
+quay.io/prometheus-operator/prometheus-operator:v0.95.2
+quay.io/prometheus/blackbox-exporter:v0.29.1
+quay.io/prometheus/node-exporter:v1.13.1-distroless
+quay.io/prometheus/prometheus:v3.16.0-distroless
+registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
+
+## Kesehatan target scrape (jumlah per status)
+  21 "health":"up"
+
+## Daftar job target
+"scrapePool":"probe/monitoring/customer-app-health"
+"scrapePool":"serviceMonitor/monitoring/monitoring-grafana/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-apiserver/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-coredns/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/1"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/2"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-operator/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/1"
+"scrapePool":"serviceMonitor/monitoring/monitoring-kube-state-metrics/0"
+"scrapePool":"serviceMonitor/monitoring/monitoring-prometheus-node-exporter/0"
+
+## Aturan alert sti-vdc yang termuat
+"name":"AppEndpointDown"
+"name":"AppReplicasMismatch"
+"name":"KubeNodeNotReady"
+"name":"NodeDiskAlmostFull"
+"name":"NodeDiskIOSaturation"
+"name":"NodeHighCPU"
+"name":"NodeHighMemory"
+"name":"NodeHighNumberConntrackEntriesUsed"
+"name":"NodeNotReady"
+"name":"PodNotHealthy"
+"name":"PodRestartingTooOften"
+"name":"ScrapeTargetDown"
+"name":"sti-vdc.application"
+"name":"sti-vdc.monitoring"
+"name":"sti-vdc.node"
+
+## Alert yang sedang aktif (firing)
+   1 "alertname":"Watchdog"

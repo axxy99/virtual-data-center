@@ -1,0 +1,17 @@
+# Uji dashboard sebagai kode — 2026-11-28 13:59:26
+## Sebelum: dashboard di Grafana
+"title":"STI Digital Services — Data Center Overview"
+## Pod Grafana sebelum
+NAME                                  READY   STATUS    RESTARTS   AGE
+monitoring-grafana-568b4d5754-t2728   3/3     Running   0          7m33s
+
+## Menghapus Pod Grafana
+pod "monitoring-grafana-568b4d5754-t2728" deleted from monitoring namespace
+Waiting for deployment "monitoring-grafana" rollout to finish: 0 of 1 updated replicas are available...
+deployment "monitoring-grafana" successfully rolled out
+
+## Pod Grafana sesudah (nama baru)
+NAME                                  READY   STATUS    RESTARTS   AGE
+monitoring-grafana-568b4d5754-2dpzm   3/3     Running   0          31s
+## Sesudah: dashboard di Grafana
+"title":"STI Digital Services — Data Center Overview"

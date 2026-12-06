@@ -1,0 +1,28 @@
+# Uji idempotency — 2026-11-28 14:34:12
+Pod sebelum:
+blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km
+monitoring-grafana-568b4d5754-mrgmz
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w
+monitoring-kube-state-metrics-748f77ddd9-nmgv4
+monitoring-prometheus-node-exporter-d9gsl
+monitoring-prometheus-node-exporter-rghsw
+monitoring-prometheus-node-exporter-zcgw2
+prometheus-monitoring-kube-prometheus-prometheus-0
+
+Pod sesudah:
+blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km
+monitoring-grafana-568b4d5754-mrgmz
+monitoring-kube-prometheus-operator-649d689d4c-xcj4w
+monitoring-kube-state-metrics-748f77ddd9-nmgv4
+monitoring-prometheus-node-exporter-d9gsl
+monitoring-prometheus-node-exporter-rghsw
+monitoring-prometheus-node-exporter-zcgw2
+prometheus-monitoring-kube-prometheus-prometheus-0
+
+HASIL: SAMA — tidak ada Pod yang dibuat ulang (idempotent)
+
+REVISION	UPDATED                 	STATUS    	CHART                       	APP VERSION	DESCRIPTION                                                                                                                                  
+1       	Tue Nov 24 10:09:27 2026	superseded	kube-prometheus-stack-93.9.0	v0.95.2    	Release "monitoring" failed: resource Deployment/monitoring/monitoring-grafana not ready. status: Failed, message: Progress deadline exceeded
+2       	Tue Nov 24 10:52:30 2026	superseded	kube-prometheus-stack-93.9.0	v0.95.2    	Upgrade complete                                                                                                                             
+3       	Sat Nov 28 13:51:48 2026	superseded	kube-prometheus-stack-94.2.0	v0.95.2    	Upgrade complete                                                                                                                             
+4       	Sat Nov 28 14:34:01 2026	deployed  	kube-prometheus-stack-94.2.0	v0.95.2    	Upgrade complete                                                                                                                             

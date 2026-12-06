@@ -1,0 +1,33 @@
+### K-04 ClusterRoleBinding ke cluster-admin
+cluster-admin	Group/system:masters 
+kubeadm:cluster-admins	Group/kubeadm:cluster-admins 
+
+### K-05 Container tanpa resource limit memori (namespace default)
+customer-app-7f779f6b5c-nbq2c	web=64Mi 
+customer-app-7f779f6b5c-qj7jf	web=64Mi 
+(nilai kosong setelah '=' berarti TIDAK ada limit)
+
+### K-06 securityContext Pod/container (namespace default)
+customer-app-7f779f6b5c-nbq2c	pod.runAsNonRoot=	web.allowPrivilegeEscalation= 
+customer-app-7f779f6b5c-qj7jf	pod.runAsNonRoot=	web.allowPrivilegeEscalation= 
+
+### K-06 User yang menjalankan proses container aplikasi
+customer-app-7f779f6b5c-nbq2c: uid=0(root) gid=0(root) groups=0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)
+customer-app-7f779f6b5c-qj7jf: uid=0(root) gid=0(root) groups=0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)
+
+### K-07 / K-08 Secret di namespace default
+No resources found in default namespace.
+
+### K-09 Probe liveness/readiness
+customer-app	web: liveness=/health readiness=/health 
+
+### K-10 NetworkPolicy
+No resources found
+
+### K-11 Service yang terbuka ke luar (NodePort / LoadBalancer)
+default/customer-app	NodePort	30080 
+monitoring/monitoring-grafana	NodePort	30300 
+monitoring/monitoring-kube-prometheus-prometheus	NodePort	30900 31788 
+
+### Ingress
+No resources found

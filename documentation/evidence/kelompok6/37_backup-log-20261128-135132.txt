@@ -1,0 +1,7 @@
+2026-11-28 14:05:51 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-11-28 14:05:51 OK  app-20261128-140551.tgz  297 byte
+2026-11-28 14:05:51 == Snapshot etcd
+2026-11-28 14:05:52 OK  etcd-20261128-140551.db  19943456 byte
+2026-11-28 14:05:52 == Ekspor objek Kubernetes namespace default
+2026-11-28 14:05:52 OK  objects-20261128-140551.yaml  9547 byte
+2026-11-28 14:05:52 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups

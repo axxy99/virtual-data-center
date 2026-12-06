@@ -1,0 +1,11 @@
+# Konfigurasi prometheus-blackbox-exporter — Kelompok 6 (No. 34)
+# Modul http_2xx bawaan chart dipakai untuk memeriksa endpoint /health aplikasi.
+resources:
+  requests: { cpu: 20m, memory: 32Mi }
+  limits: { memory: 64Mi }
+
+# Dijadwalkan di control plane bersama komponen inti monitoring (perbaikan SPOF TC-06)
+nodeSelector:
+  node-role.kubernetes.io/control-plane: ""
+tolerations:
+  - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }

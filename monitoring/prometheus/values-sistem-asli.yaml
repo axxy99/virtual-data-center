@@ -1,0 +1,54 @@
+# Overlay kube-prometheus-stack untuk SISTEM ASLI (cluster kubeadm kelas) — Kelompok 6
+# Dipakai bersama values.yaml:  VDC_ENV=config/sistem-asli.env bash monitoring/prometheus/install.sh
+# Lab kind TIDAK memakai file ini (lab memakai lab/values-lab.yaml).
+#
+# Penyesuaian berdasarkan serah terima kelompok lain (lihat
+# documentation/integrasi/cek-file-kelompok-1-5.md §4.3, §4.6, §4.9):
+
+# 1) Grafana persistence — cluster asli TIDAK punya StorageClass dinamis (K4).
+#    PVC Grafana diikat ke PV statis hostPath di node control plane yang dibuat
+#    oleh monitoring/prometheus/grafana-pv.sh (dijalankan otomatis oleh install.sh).
+grafana:
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClassName: vdc-monitoring-local
+  # initChownData (bawaan chart: aktif) mengubah pemilik folder hostPath ke
+  # user Grafana (472) sebelum Grafana berjalan. Jangan dimatikan.
+  initChownData:
+    enabled: true
+
+# 1b) Prometheus persistence (temuan TC-13) — sama seperti Grafana: PVC diikat ke
+#     PV statis hostPath prometheus-pv di control plane (dibuat grafana-pv.sh).
+#     Folder hostPath dibuat root, sedangkan Prometheus berjalan sebagai UID 1000,
+#     jadi initContainer mengubah pemiliknya sebelum Prometheus mulai.
+#     Volume Pod untuk PVC ini bernama prometheus-<nama CR>-db.
+prometheus:
+  prometheusSpec:
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: vdc-monitoring-local
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 3Gi
+    initContainers:
+      - name: init-chown-data
+        image: busybox:1.36
+        command: ["chown", "-R", "1000:2000", "/prometheus"]
+        securityContext:
+          runAsUser: 0
+          runAsNonRoot: false
+        volumeMounts:
+          - name: prometheus-monitoring-kube-prometheus-prometheus-db
+            mountPath: /prometheus
+
+# 2) Bentrok port 9100 — Ansible K2/K3 sudah menjalankan node_exporter sebagai
+#    container Docker (--net host) di port 9100 pada setiap VM. node-exporter K6
+#    (DaemonSet hostNetwork) dipindah ke 9101 agar keduanya tidak berebut port.
+#    Jika kelas sepakat mematikan node_exporter K2, baris ini boleh dihapus.
+prometheus-node-exporter:
+  service:
+    port: 9101
+    targetPort: 9101

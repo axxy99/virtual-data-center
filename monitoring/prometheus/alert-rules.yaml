@@ -1,0 +1,85 @@
+# Aturan alert Virtual Data Center STI — Kelompok 6
+# Rancangan: No. 33 (documentation/monitoring-architecture.md §6)
+# Konfigurasi: No. 34
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sti-vdc-rules
+  namespace: monitoring
+spec:
+  groups:
+    - name: sti-vdc.node
+      rules:
+        - alert: NodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Node {{ $labels.node }} tidak Ready"
+            description: "Node {{ $labels.node }} tidak berstatus Ready selama lebih dari 1 menit. Lihat runbook RB-01."
+        - alert: NodeHighCPU
+          expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CPU node {{ $labels.instance }} di atas 80%"
+        - alert: NodeHighMemory
+          expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Memori node {{ $labels.instance }} di atas 85%"
+        - alert: NodeDiskAlmostFull
+          expr: (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs"}) * 100 > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Disk / pada {{ $labels.instance }} terisi di atas 85%"
+
+    - name: sti-vdc.application
+      rules:
+        - alert: AppEndpointDown
+          # customer-app = aplikasi dummy lab; nusantara-customer = aplikasi asli K3
+          expr: probe_success{job=~".*(customer-app|nusantara-customer).*"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Endpoint /health {{ $labels.app }} tidak dapat diakses"
+            description: "Probe ke {{ $labels.instance }} gagal lebih dari 1 menit. Lihat runbook RB-03."
+        - alert: AppReplicasMismatch
+          expr: kube_deployment_status_replicas_available != kube_deployment_spec_replicas
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Replika {{ $labels.namespace }}/{{ $labels.deployment }} tidak sesuai target"
+            description: "Replika tersedia berbeda dari jumlah yang diinginkan selama 2 menit. Lihat runbook RB-02."
+        - alert: PodRestartingTooOften
+          expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} restart lebih dari 3 kali dalam 15 menit"
+        - alert: PodNotHealthy
+          expr: sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Failed|Unknown"}) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} tidak Running selama 5 menit"
+
+    - name: sti-vdc.monitoring
+      rules:
+        - alert: ScrapeTargetDown
+          expr: up == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Target {{ $labels.job }} ({{ $labels.instance }}) tidak dapat di-scrape"
+            description: "Prometheus gagal mengambil metrik selama 2 menit. Lihat runbook RB-04."

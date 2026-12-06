@@ -1,28 +1,55 @@
-# Draf Laporan Akhir — Bagian Kelompok 6
+# Laporan Akhir Kelompok 6
 ## Monitoring, Security & Data Center Operations
 
-> **Status: DRAF versi lab — diperbarui dengan hasil pengujian 28 November, perbaikan 30 November, hasil integrasi file K1–K5 (1 Desember 2026), serta uji ulang dan screenshot bukti lengkap (6 Desember 2026).** Isi BAB IV dan BAB V masih berasal dari lab latihan (kind di laptop). Setelah integrasi dengan sistem asli (minggu 4–5), ganti data dan gambar dengan hasil sistem 3 VM. Bagian bertanda **[ISI]** diisi setelah pengujian. Gabungkan bab-bab ini ke laporan akhir bersama sesuai format Bagian L.
+---
+
+## Pembagian Bagian Laporan (untuk pengecekan)
+
+Setiap anggota memeriksa bagian dengan nomornya. Label **Penanggung jawab** di bawah setiap subbab menunjukkan pemiliknya.
+
+| No | Nama | Bagian yang diperiksa |
+|---|---|---|
+| 33 | Muhammad Aziz Baihaqi (koordinator) | BAB I; 2.1, 2.3; 3.1–3.3, 3.6, 3.7; 4.1, 4.3, 4.8; 5.2; 5.3 butir 1, 4, 7, 8, 9; kesimpulan 1; saran 1; BAB VI (penyunting) |
+| 34 | Jenifer Magdalena | 2.2, 2.3; 3.3 (alert); 4.2; Gambar 5.5; 5.2 baris TC-06, TC-13, idempotency; 5.3 butir 1, 6, 10; kesimpulan 1; saran 2, 3 |
+| 35 | Abdul Aziz | 2.4; 3.4; 4.4; Gambar 5.3, 5.6, 5.8, 5.8a; 5.2 baris F-07 dan Tabel Status node; kesimpulan 1; saran 6 |
+| 36 | Alya Shabrina | 2.5; 3.5 butir 1; 4.5; 5.3 butir 5; kesimpulan 2; saran 4 |
+| 37 | M. Fatih Alfanani | 2.6; 3.5 butir 2; 4.6; Gambar 5.9–5.11; 5.3 butir 2; kesimpulan 3; saran 5 |
+| 38 | Anwar Fauzi | 2.7; 3.5 butir 3; 4.7; 5.1 (semua simulasi); 5.3 butir 3; kesimpulan 4 |
+
+Semua anggota juga memeriksa barisnya di tabel 3.6 dan Lampiran.
 
 ---
 
 ## BAB I — PENDAHULUAN (bagian Kelompok 6)
 
 ### 1.1 Latar Belakang
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — koordinator
+
 STI Digital Services membutuhkan pusat data virtual untuk aplikasi layanan pelanggan internal. Selain dapat dibangun dan dijalankan, infrastruktur tersebut harus memenuhi dua kebutuhan operasional: *administrator harus dapat memantau kondisi server dan aplikasi* serta *infrastruktur harus memiliki prosedur keamanan, backup, dan pemulihan*. Sistem yang berjalan tanpa pemantauan membuat gangguan baru diketahui setelah pengguna terdampak; sistem tanpa backup dan prosedur pemulihan berisiko kehilangan data secara permanen. Kelompok 6 bertanggung jawab memenuhi kedua kebutuhan tersebut.
 
 ### 1.2 Rumusan Masalah
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 1. Bagaimana merancang dan menerapkan sistem monitoring yang dapat memantau kondisi node, cluster Kubernetes, dan ketersediaan aplikasi?
 2. Bagaimana menilai tingkat keamanan VM, container, dan cluster Kubernetes secara terukur?
 3. Bagaimana mekanisme backup dan restore yang dapat memulihkan data aplikasi dan state cluster?
 4. Bagaimana prosedur penanganan insiden agar gangguan dapat dideteksi, didiagnosis, dan dipulihkan secara konsisten?
 
 ### 1.3 Tujuan
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — tiap anggota cek tujuan bidangnya (1→33/34/35, 2→36, 3→37, 4→38)
+
 1. Menerapkan Prometheus dan Grafana beserta exporter dan aturan alert untuk memantau 15 metrik penting.
 2. Melakukan audit keamanan berbasis tool standar (Lynis, Trivy, kube-bench/CIS Benchmark) dan menyusun rekomendasi.
 3. Menyusun dan menguji skrip backup–restore dengan target RPO ≤ 24 jam dan RTO ≤ 15 menit untuk data aplikasi.
 4. Menyusun runbook incident response dan membuktikannya melalui simulasi TC-06, TC-07, TC-08, TC-12, TC-13, TC-14, dan TC-15.
 
 ### 1.4 Manfaat
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 - **Bagi administrator:** kondisi seluruh data center terlihat dalam satu dashboard dan gangguan memicu alert.
 - **Bagi kelompok lain:** hasil kerja mereka (VM, cluster, aplikasi) dapat dibuktikan berjalan melalui metrik, dan kelemahan keamanannya diketahui.
 - **Bagi organisasi:** data pelanggan dapat dipulihkan dan waktu pemulihan gangguan dapat diukur.
@@ -32,9 +59,15 @@ STI Digital Services membutuhkan pusat data virtual untuk aplikasi layanan pelan
 ## BAB II — LANDASAN TEORI (bagian monitoring, keamanan, dan operasi)
 
 ### 2.1 Monitoring Infrastruktur
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 Monitoring adalah pengumpulan data kondisi sistem secara berkala untuk mendeteksi masalah dan memahami perilaku sistem. Data monitoring umumnya berbentuk **metrik** (*time series*): nilai numerik yang dicatat bersama waktu dan label, misalnya pemakaian CPU per node. Metrik dibedakan menjadi metrik sumber daya (CPU, memori, disk, jaringan), metrik platform (status node, jumlah Pod, replika), dan metrik layanan (ketersediaan endpoint, waktu respons).
 
 ### 2.2 Prometheus
+
+**Penanggung jawab:** No. 34 Jenifer Magdalena
+
 Prometheus adalah sistem monitoring open source dan proyek *graduated* Cloud Native Computing Foundation (CNCF). Ciri utamanya:
 - **Model pull:** Prometheus mengambil (*scrape*) metrik dari endpoint HTTP `/metrics` setiap interval tertentu.
 - **Time series database** dengan label (*key–value*) untuk mengelompokkan data.
@@ -44,6 +77,9 @@ Prometheus adalah sistem monitoring open source dan proyek *graduated* Cloud Nat
 **Prometheus Operator** memperluas Kubernetes dengan objek khusus (*Custom Resource*) seperti `ServiceMonitor`, `Probe`, dan `PrometheusRule`, sehingga konfigurasi monitoring dapat ditulis sebagai manifest dan disimpan di Git.
 
 ### 2.3 Exporter
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi, No. 34 Jenifer Magdalena
+
 Exporter menerjemahkan data sebuah sistem menjadi format metrik Prometheus:
 - **node-exporter** — metrik sistem operasi (CPU, memori, filesystem, jaringan) dari setiap node.
 - **kube-state-metrics** — status objek Kubernetes (kondisi node, fase Pod, replika Deployment, restart container) dari kube-apiserver.
@@ -51,9 +87,15 @@ Exporter menerjemahkan data sebuah sistem menjadi format metrik Prometheus:
 - **blackbox-exporter** — menguji endpoint dari luar (HTTP, TCP, ICMP) dan menghasilkan `probe_success`.
 
 ### 2.4 Grafana
+
+**Penanggung jawab:** No. 35 Abdul Aziz
+
 Grafana adalah platform visualisasi yang menampilkan data dari berbagai sumber (termasuk Prometheus) dalam dashboard berisi panel (stat, gauge, time series, table). Dashboard dapat disimpan sebagai JSON sehingga dapat diversikan dan dimuat ulang (*dashboard as code*).
 
 ### 2.5 Keamanan Infrastruktur
+
+**Penanggung jawab:** No. 36 Alya Shabrina
+
 - **CVE (Common Vulnerabilities and Exposures)** — daftar kerentanan publik yang diberi nomor dan tingkat keparahan (LOW–CRITICAL).
 - **Trivy** — pemindai kerentanan image container dan kesalahan konfigurasi (*misconfiguration*) manifest/Dockerfile.
 - **CIS Kubernetes Benchmark** — pedoman konfigurasi aman Kubernetes dari Center for Internet Security; **kube-bench** memeriksa cluster terhadap pedoman ini.
@@ -61,6 +103,9 @@ Grafana adalah platform visualisasi yang menampilkan data dari berbagai sumber (
 - Prinsip yang digunakan: *least privilege* (hak akses minimum), *defense in depth* (pengamanan berlapis), dan pemisahan rahasia dari kode (Secret tidak disimpan polos di Git; base64 bukan enkripsi).
 
 ### 2.6 Backup dan Recovery
+
+**Penanggung jawab:** No. 37 M. Fatih Alfanani
+
 - **RPO (Recovery Point Objective)** — jumlah data maksimal yang boleh hilang, diukur sebagai jarak waktu ke backup terakhir.
 - **RTO (Recovery Time Objective)** — waktu maksimal sampai layanan pulih.
 - **Aturan 3-2-1** — 3 salinan data, pada 2 media berbeda, 1 salinan di luar lokasi utama.
@@ -68,6 +113,9 @@ Grafana adalah platform visualisasi yang menampilkan data dari berbagai sumber (
 - **Checksum (SHA-256)** — memastikan file backup tidak berubah atau rusak.
 
 ### 2.7 Incident Response
+
+**Penanggung jawab:** No. 38 Anwar Fauzi
+
 Incident response adalah proses terstruktur menangani gangguan. NIST SP 800-61 menggambarkan siklusnya sebagai persiapan; deteksi dan analisis; penahanan, pemberantasan, dan pemulihan; serta aktivitas pascainsiden. Kelompok 6 menyederhanakannya menjadi enam tahap: deteksi, triase, diagnosis, pemulihan, verifikasi, dan pencatatan, dengan **runbook** (langkah baku per jenis gangguan) dan **laporan insiden** sebagai bahan perbaikan.
 
 ---
@@ -75,6 +123,8 @@ Incident response adalah proses terstruktur menangani gangguan. NIST SP 800-61 m
 ## BAB III — ANALISIS DAN PERANCANGAN (bagian Kelompok 6)
 
 ### 3.1 Analisis Kebutuhan
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
 
 **Kebutuhan fungsional**
 
@@ -99,24 +149,38 @@ Incident response adalah proses terstruktur menangani gangguan. NIST SP 800-61 m
 | KNF-05 | Akses dashboard untuk pihak luar kelompok bersifat baca-saja (Viewer) |
 
 ### 3.2 Arsitektur Monitoring
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 ![Gambar 3.1](../diagrams/monitoring-architecture.png)
 *Gambar 3.1 — Arsitektur monitoring Kelompok 6.*
 
 Uraian komponen, alur data, dan penempatan: `documentation/monitoring-architecture.md` §2–§4.
 
 ### 3.3 Rancangan Metrik dan Alert
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — konfigurasi alert di Prometheus: No. 34
+
 Tabel 3.x — Daftar metrik M-01 s.d. M-15 (`monitoring-architecture.md` §5).
 Tabel 3.x — Aturan alert (9 aturan, `monitoring-architecture.md` §6).
 
 ### 3.4 Rancangan Dashboard
+
+**Penanggung jawab:** No. 35 Abdul Aziz
+
 Empat baris: status ringkas, resource node, aplikasi, Kubernetes (`monitoring/grafana/dashboard-design.md`).
 
 ### 3.5 Rancangan Keamanan, Backup, dan Incident Response
+
+**Penanggung jawab:** No. 36 Alya Shabrina, No. 37 M. Fatih Alfanani, No. 38 Anwar Fauzi — butir 1 → No. 36, butir 2 → No. 37, butir 3 → No. 38
+
 - Metodologi audit dan checklist 33 butir: `security/audit-report.md` §3–§4.
 - Kebijakan backup (data, jadwal, lokasi, retensi, RPO/RTO): `backup-recovery/recovery-procedure.md` §2–§4.
 - Tingkat keparahan, peran, alur, dan runbook: `backup-recovery/incident-response.md`.
 
 ### 3.6 Pembagian Tugas Kelompok 6
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — semua anggota cek barisnya masing-masing
 
 | No | Nama | Tanggung jawab | Output |
 |---|---|---|---|
@@ -128,6 +192,9 @@ Empat baris: status ringkas, resource node, aplikasi, Kubernetes (`monitoring/gr
 | 38 | Anwar Fauzi | Incident response dan simulasi | Runbook, laporan insiden |
 
 ### 3.7 Ketergantungan dengan Kelompok Lain
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 Lihat `documentation/kelompok6-design.md` §6.
 
 Hasil pemeriksaan file serah terima K1–K5 (30 November – 1 Desember 2026) dicatat di
@@ -149,6 +216,8 @@ Hasil pemeriksaan file serah terima K1–K5 (30 November – 1 Desember 2026) di
 
 ### 4.1 Lingkungan Implementasi
 
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 | Komponen | Lab latihan | Sistem asli (data serah terima K4/K5; **belum diuji K6**) |
 |---|---|---|
 | Cluster | kind, 1 control plane + 2 worker | 3 VM Vagrant + kubeadm (K4): `dc-control` 192.168.56.10, `dc-worker1` .11, `dc-worker2` .12 |
@@ -160,6 +229,9 @@ Hasil pemeriksaan file serah terima K1–K5 (30 November – 1 Desember 2026) di
 | Chart kube-prometheus-stack | 94.2.0 (dikunci; Prometheus Operator v0.95.2) | Sama, ditambah `values-sistem-asli.yaml` |
 
 ### 4.2 Instalasi Stack Monitoring (No. 34)
+
+**Penanggung jawab:** No. 34 Jenifer Magdalena
+
 Instalasi memakai `monitoring/prometheus/install.sh` yang menjalankan `helm upgrade --install` sehingga dapat diulang tanpa efek samping. Konfigurasi utama `values.yaml`: interval scrape 30 detik, retensi 3 hari / 2 GB, Grafana dan Prometheus di NodePort 30300 dan 30900, Alertmanager dinonaktifkan untuk menghemat memori, serta target control plane dinonaktifkan karena hanya membuka metrik di 127.0.0.1 (lihat `prometheus-design.md` §5).
 
 ![Gambar 4.1](../evidence/kelompok6/34_pods-monitoring.png)
@@ -175,6 +247,9 @@ Instalasi memakai `monitoring/prometheus/install.sh` yang menjalankan `helm upgr
 *Gambar 4.4 — Tiga grup aturan alert `sti-vdc` (node, application, monitoring) termuat.*
 
 ### 4.3 Verifikasi Metrik (No. 33)
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 Seluruh metrik diverifikasi dengan `monitoring/check-metrics.sh`.
 Tabel 4.x — Hasil verifikasi metrik (28 November 2026, `metrics-check-20261128-135133.txt`): **14 dari 17 query berisi data, 0 error.**
 
@@ -206,6 +281,9 @@ Verifikasi ulang 6 Desember 2026 (`metrics-check-20261206-224230.txt`) memberi h
 *Gambar 4.9 — Query M-11 `probe_success` = 1.*
 
 ### 4.4 Dashboard Grafana (No. 35)
+
+**Penanggung jawab:** No. 35 Abdul Aziz
+
 Dashboard "STI Digital Services — Data Center Overview" (23 panel) dimuat dari ConfigMap berlabel `grafana_dashboard=1`. Uji: Pod Grafana dihapus, dashboard tetap tersedia setelah Pod baru berjalan.
 Perbaikan 6 Desember 2026: pada tabel "Status node", warna latar kini hanya diterapkan ke kolom Ready (hijau 1, merah 0); sebelumnya kolom nama node ikut merah sehingga node sehat tampak bermasalah.
 
@@ -216,6 +294,9 @@ Perbaikan 6 Desember 2026: pada tabel "Status node", warna latar kini hanya dite
 *Gambar 4.11 — Dashboard dibuka dengan akun `viewer`: tidak ada tombol Edit, menu Administration tidak tersedia.*
 
 ### 4.5 Audit Keamanan (No. 36)
+
+**Penanggung jawab:** No. 36 Alya Shabrina
+
 Audit dijalankan dengan `security/run-audit.sh` dan `security/audit-vm.sh`.
 Tabel 4.x — Ringkasan hasil tool: Lynis 65/100; Trivy nginx 77 CVE (CRITICAL 3, HIGH 74); kube-bench control plane PASS 46/FAIL 10/WARN 50, worker PASS 17/FAIL 2/WARN 6 (rincian `audit-report.md` §5.1).
 Tabel 4.x — 9 temuan (Tinggi 3, Sedang 4, Rendah 2) beserta rekomendasi dan pemiliknya (`audit-report.md` §5.2).
@@ -233,6 +314,9 @@ Tabel 4.x — 9 temuan (Tinggi 3, Sedang 4, Rendah 2) beserta rekomendasi dan pe
 *Gambar 4.15 — Login Grafana dengan password bawaan `admin/admin` ditolak.*
 
 ### 4.6 Backup dan Restore (No. 37)
+
+**Penanggung jawab:** No. 37 M. Fatih Alfanani
+
 `backup-recovery/backup.sh` mencadangkan data aplikasi (arsip PVC), snapshot etcd, dan ekspor objek Kubernetes, masing-masing dengan checksum SHA-256 dan retensi otomatis. `restore.sh` memverifikasi checksum sebelum memulihkan.
 ![Gambar 4.16](../evidence/kelompok6/37_backup-all.png)
 *Gambar 4.16 — Hasil `backup.sh all`: arsip aplikasi, snapshot etcd, dan ekspor objek Kubernetes.*
@@ -241,9 +325,15 @@ Tabel 4.x — 9 temuan (Tinggi 3, Sedang 4, Rendah 2) beserta rekomendasi dan pe
 *Gambar 4.17 — Daftar backup yang dapat dipulihkan (`restore.sh list`).*
 
 ### 4.7 Prosedur Incident Response (No. 38)
+
+**Penanggung jawab:** No. 38 Anwar Fauzi
+
 Runbook RB-01 s.d. RB-06 dan alat simulasi `testing/simulate.sh` yang mencatat bukti dan linimasa otomatis.
 
 ### 4.8 Penyesuaian ke Sistem Asli
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
+
 Semua nilai hasil serah terima dikumpulkan dalam satu profil `config/sistem-asli.env`; tanpa profil itu semua skrip tetap memakai nilai lab. Penyesuaian utama (rincian: `documentation/integrasi/penyesuaian-sistem-asli.md`):
 
 | No | Penyesuaian | Berkas |
@@ -262,6 +352,8 @@ Verifikasi tanpa cluster asli: `helm template` chart 94.2.0 dengan overlay mengh
 ## BAB V — PENGUJIAN DAN EVALUASI (bagian Kelompok 6)
 
 ### 5.1 Hasil Pengujian Skenario
+
+**Penanggung jawab:** No. 38 Anwar Fauzi — semua simulasi; gambar 5.5 → No. 34, 5.3/5.6/5.8/5.8a → No. 35, 5.9–5.11 → No. 37
 
 | TC | Skenario | Hasil yang diharapkan | Waktu deteksi | Waktu pulih | Hasil | Bukti |
 |---|---|---|---|---|---|---|
@@ -330,6 +422,8 @@ Screenshot berikut diambil pada uji ulang 6 Desember 2026 (simulasi dijalankan t
 
 ### 5.2 Troubleshooting yang Terjadi Selama Implementasi
 
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — baris TC-06/TC-13/idempotency → No. 34, F-07/Tabel Status node → No. 35
+
 | Insiden | Gejala | Akar masalah | Perbaikan |
 |---|---|---|---|
 | INC-001 | Helm gagal, Grafana 2/3, OOMKilled berulang; instalasi ulang timeout | Limit memori Grafana 256 MiB terlalu kecil; indeks Helm gagal diunduh karena internet lambat | Limit dinaikkan ke 512 MiB (langsung di cluster dan di `values.yaml`); `install.sh` memakai indeks tersimpan |
@@ -359,41 +453,52 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 *Gambar 5.18 — INC-002: Chrome `ERR_SSL_PROTOCOL_ERROR` karena memaksa HTTPS.*
 
 ### 5.3 Analisis
-**Draf analisis dari hasil lab (sesuaikan setelah sistem asli):**
 
-1. **Deteksi gangguan (KNF-03).** Gangguan aplikasi dan monitoring terdeteksi dalam hitungan detik. Pada pengujian pertama, node mati terdeteksi Kubernetes dalam 53 detik tetapi **alert `NodeNotReady` tidak menyala**, karena kube-state-metrics, Grafana, blackbox-exporter, dan Operator berada di worker yang dimatikan (*single point of failure* rancangan v0.1). Rancangan diperbaiki (v0.2): komponen inti monitoring dijadwalkan di control plane. Uji ulang 30 November 2026 membuktikan alert menyala 101 detik setelah node NotReady (memenuhi target ≤ 2 menit), node Ready terbaca 2, dan Grafana tetap tersedia. Konsekuensinya, VM control plane membutuhkan RAM ≥ 4 GB.
-2. **Pemulihan data (KNF-04).** Restore data uji selesai ±1 detik dengan data identik, jauh di bawah RTO 15 menit. Ukuran data lab sangat kecil; waktu di sistem asli akan bergantung pada ukuran database K3.
-3. **Self-healing dan persistensi.** Pod pengganti siap dalam 3 detik tanpa downtime (2 replika); data PVC tetap utuh walaupun semua Pod dihapus.
-4. **Keterbatasan monitoring.** (a) Interval scrape 30 detik membuat gangguan yang pulih < 30 detik tidak selalu terlihat di grafik (TC-07); perubahan yang bertahan ≥ 1 menit terlihat jelas (TC-08 6 Des, Gambar 5.3); (b) `/health` tidak mendeteksi kehilangan data (TC-14); (c) metrik disk M-03 dan PVC M-15 kosong di lab.
-5. **Keamanan.** Temuan tertinggi: image dengan 3 CVE CRITICAL, container berjalan sebagai root, dan audit log API server nonaktif. Belum ada yang diperbaiki karena menunggu image dan manifest asli dari K3/K5 dan konfigurasi cluster K4.
-6. **Reprodusibilitas.** Uji idempotency menemukan bahwa versi chart yang tidak dikunci membuat instalasi ulang menjadi upgrade diam-diam; setelah versi dikunci, instalasi ulang terbukti idempotent.
-7. **Keterbatasan lab.** Kedua replika aplikasi dummy berada di satu node (`local-path`), swap aktif di node kind, dan alert `NodeClockNotSynchronising` muncul karena jam container kind.
-8. **Integrasi antarkelompok.** Pemeriksaan file K1–K5 menunjukkan bahwa masalah terbesar bukan pada komponen tiap kelompok, melainkan pada ketidakseragaman antarkelompok: dua cluster berbeda, nama host `dc-*` vs `vdc-*`, identitas aplikasi K3 vs K5, dan dua stack monitoring. K6 menangani ini dengan profil konfigurasi terpusat sehingga perubahan nilai cukup di satu file.
-9. **Ketersediaan aplikasi di sistem asli.** Aplikasi berjalan 2 replika, tetapi karena data SQLite berada di PV hostPath `dc-worker1`, kedua Pod selalu di node itu. Matinya `dc-worker1` akan menghentikan aplikasi sepenuhnya dan akan terdeteksi alert `AppEndpointDown`; ini batas rancangan aplikasi, bukan monitoring.
-10. **Persistensi data monitoring (temuan TC-13, 6 Des).** Uji TC-13 pukul 22:52 menunjukkan Prometheus belum memakai penyimpanan persisten (`storageSpec` masih dikomentari), sehingga menghapus Pod Prometheus menghapus **seluruh** riwayat metrik, bukan hanya membuat celah selama gangguan (Gambar 5.8; sampel pertama setelah uji pukul 22:53:42). Perbaikan: `storageSpec` diaktifkan (PVC 3 Gi, lebih besar dari `retentionSize` 2 GB). Uji ulang pukul 23:44 membuktikan riwayat tetap utuh: sampel paling awal tetap ±23:38 walaupun Pod dibuat ulang pukul 23:44:41; yang tersisa hanya celah ±21 detik selama Prometheus mati (Gambar 5.8a). Untuk sistem asli, PVC diikat ke PV statis hostPath `prometheus-pv` di control plane (sudah diperiksa dengan `helm template`, belum diuji di cluster K4).
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — tiap butir diberi nomor anggota pemiliknya
+
+**Analisis hasil pengujian di lab:**
+
+1. **Deteksi gangguan (KNF-03).** Gangguan aplikasi dan monitoring terdeteksi dalam hitungan detik. Pada pengujian pertama, node mati terdeteksi Kubernetes dalam 53 detik tetapi **alert `NodeNotReady` tidak menyala**, karena kube-state-metrics, Grafana, blackbox-exporter, dan Operator berada di worker yang dimatikan (*single point of failure* rancangan v0.1). Rancangan diperbaiki (v0.2): komponen inti monitoring dijadwalkan di control plane. Uji ulang 30 November 2026 membuktikan alert menyala 101 detik setelah node NotReady (memenuhi target ≤ 2 menit), node Ready terbaca 2, dan Grafana tetap tersedia. Konsekuensinya, VM control plane membutuhkan RAM ≥ 4 GB. *(No. 33, 34)*
+2. **Pemulihan data (KNF-04).** Restore data uji selesai ±1 detik dengan data identik, jauh di bawah RTO 15 menit. Ukuran data lab sangat kecil; waktu di sistem asli akan bergantung pada ukuran database K3. *(No. 37)*
+3. **Self-healing dan persistensi.** Pod pengganti siap dalam 3 detik tanpa downtime (2 replika); data PVC tetap utuh walaupun semua Pod dihapus. *(No. 38)*
+4. **Keterbatasan monitoring.** (a) Interval scrape 30 detik membuat gangguan yang pulih < 30 detik tidak selalu terlihat di grafik (TC-07); perubahan yang bertahan ≥ 1 menit terlihat jelas (TC-08 6 Des, Gambar 5.3); (b) `/health` tidak mendeteksi kehilangan data (TC-14); (c) metrik disk M-03 dan PVC M-15 kosong di lab. *(No. 33)*
+5. **Keamanan.** Temuan tertinggi: image dengan 3 CVE CRITICAL, container berjalan sebagai root, dan audit log API server nonaktif. Belum ada yang diperbaiki karena menunggu image dan manifest asli dari K3/K5 dan konfigurasi cluster K4. *(No. 36)*
+6. **Reprodusibilitas.** Uji idempotency menemukan bahwa versi chart yang tidak dikunci membuat instalasi ulang menjadi upgrade diam-diam; setelah versi dikunci, instalasi ulang terbukti idempotent. *(No. 34)*
+7. **Keterbatasan lab.** Kedua replika aplikasi dummy berada di satu node (`local-path`), swap aktif di node kind, dan alert `NodeClockNotSynchronising` muncul karena jam container kind. *(No. 33)*
+8. **Integrasi antarkelompok.** Pemeriksaan file K1–K5 menunjukkan bahwa masalah terbesar bukan pada komponen tiap kelompok, melainkan pada ketidakseragaman antarkelompok: dua cluster berbeda, nama host `dc-*` vs `vdc-*`, identitas aplikasi K3 vs K5, dan dua stack monitoring. K6 menangani ini dengan profil konfigurasi terpusat sehingga perubahan nilai cukup di satu file. *(No. 33)*
+9. **Ketersediaan aplikasi di sistem asli.** Aplikasi berjalan 2 replika, tetapi karena data SQLite berada di PV hostPath `dc-worker1`, kedua Pod selalu di node itu. Matinya `dc-worker1` akan menghentikan aplikasi sepenuhnya dan akan terdeteksi alert `AppEndpointDown`; ini batas rancangan aplikasi, bukan monitoring. *(No. 33)*
+10. **Persistensi data monitoring (temuan TC-13, 6 Des).** Uji TC-13 pukul 22:52 menunjukkan Prometheus belum memakai penyimpanan persisten (`storageSpec` masih dikomentari), sehingga menghapus Pod Prometheus menghapus **seluruh** riwayat metrik, bukan hanya membuat celah selama gangguan (Gambar 5.8; sampel pertama setelah uji pukul 22:53:42). Perbaikan: `storageSpec` diaktifkan (PVC 3 Gi, lebih besar dari `retentionSize` 2 GB). Uji ulang pukul 23:44 membuktikan riwayat tetap utuh: sampel paling awal tetap ±23:38 walaupun Pod dibuat ulang pukul 23:44:41; yang tersisa hanya celah ±21 detik selama Prometheus mati (Gambar 5.8a). Untuk sistem asli, PVC diikat ke PV statis hostPath `prometheus-pv` di control plane (sudah diperiksa dengan `helm template`, belum diuji di cluster K4). *(No. 34)*
 
 ---
 
 ## BAB VI — PENUTUP (bagian Kelompok 6)
 
 ### 6.1 Kesimpulan
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — tiap butir diberi nomor anggota pemiliknya
+
 **[Sesuaikan dengan hasil akhir]**
-1. Stack monitoring berbasis Prometheus dan Grafana berhasil memantau node, cluster, dan aplikasi melalui 15 metrik dan 9 aturan alert. Kelemahan penempatan komponen yang ditemukan saat pengujian telah diperbaiki dan dibuktikan dengan uji ulang.
-2. Audit keamanan tiga lapisan menghasilkan 9 temuan (3 tinggi, 4 sedang, 2 rendah) dengan rekomendasi untuk kelompok pemilik.
-3. Mekanisme backup–restore berhasil memulihkan data uji dalam ±1 detik dengan data identik.
-4. Runbook dan simulasi membuktikan gangguan dapat dideteksi dan dipulihkan secara terukur.
+1. Stack monitoring berbasis Prometheus dan Grafana berhasil memantau node, cluster, dan aplikasi melalui 15 metrik dan 9 aturan alert. Kelemahan penempatan komponen yang ditemukan saat pengujian telah diperbaiki dan dibuktikan dengan uji ulang. *(No. 33, 34, 35)*
+2. Audit keamanan tiga lapisan menghasilkan 9 temuan (3 tinggi, 4 sedang, 2 rendah) dengan rekomendasi untuk kelompok pemilik. *(No. 36)*
+3. Mekanisme backup–restore berhasil memulihkan data uji dalam ±1 detik dengan data identik. *(No. 37)*
+4. Runbook dan simulasi membuktikan gangguan dapat dideteksi dan dipulihkan secara terukur. *(No. 38)*
 
 ### 6.2 Saran Pengembangan
-1. Monitoring di luar cluster (atau Prometheus kedua) agar kegagalan control plane juga terdeteksi.
-2. Mengaktifkan Alertmanager dengan notifikasi ke Telegram/email.
-3. Menerapkan PVC Prometheus (sudah terbukti di lab, temuan TC-13) di cluster K4, lalu Prometheus high availability dan penyimpanan metrik jangka panjang (remote storage/backup TSDB).
-4. Pemindaian image otomatis di proses build dan Pod Security Admission.
-5. Backup offsite terenkripsi (misalnya Velero ke object storage) dan uji restore terjadwal.
-6. Akses dashboard melalui Ingress dengan TLS.
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi — tiap butir diberi nomor anggota pemiliknya
+
+1. Monitoring di luar cluster (atau Prometheus kedua) agar kegagalan control plane juga terdeteksi. *(No. 33)*
+2. Mengaktifkan Alertmanager dengan notifikasi ke Telegram/email. *(No. 34)*
+3. Menerapkan PVC Prometheus (sudah terbukti di lab, temuan TC-13) di cluster K4, lalu Prometheus high availability dan penyimpanan metrik jangka panjang (remote storage/backup TSDB). *(No. 34)*
+4. Pemindaian image otomatis di proses build dan Pod Security Admission. *(No. 36)*
+5. Backup offsite terenkripsi (misalnya Velero ke object storage) dan uji restore terjadwal. *(No. 37)*
+6. Akses dashboard melalui Ingress dengan TLS. *(No. 35)*
 
 ---
 
 ## LAMPIRAN — Kontribusi Anggota Kelompok 6
+
+**Penanggung jawab:** semua anggota — masing-masing cek barisnya sendiri
 
 | No | Nama | Kontribusi teknis | File di repository | Bukti |
 |---|---|---|---|---|
@@ -405,17 +510,3 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 | 38 | Anwar Fauzi | Runbook incident response, simulasi gangguan | `backup-recovery/incident-response.md`, `testing/simulate.sh`, `testing/incidents/*` | `TC-xx_*`, `INC-*.md` |
 
 > Sesuaikan kolom kontribusi dengan pekerjaan yang benar-benar dilakukan setiap anggota dan rujuk commit Git masing-masing.
-
----
-
-## Daftar Pustaka (bagian Kelompok 6)
-
-- Prometheus Authors. *Prometheus Documentation*. https://prometheus.io/docs/
-- Prometheus Operator. *Prometheus Operator Documentation*. https://prometheus-operator.dev/
-- Prometheus Community. *kube-prometheus-stack Helm Chart*. https://github.com/prometheus-community/helm-charts
-- Grafana Labs. *Grafana Documentation*. https://grafana.com/docs/grafana/latest/
-- Center for Internet Security. *CIS Kubernetes Benchmark*. https://www.cisecurity.org/benchmark/kubernetes
-- Aqua Security. *kube-bench* dan *Trivy*. https://github.com/aquasecurity
-- CISOfy. *Lynis*. https://cisofy.com/lynis/
-- The Kubernetes Authors. *Operating etcd clusters for Kubernetes*. https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/
-- NIST. *SP 800-61, Computer Security Incident Handling Guide*. https://csrc.nist.gov/pubs/sp/800/61

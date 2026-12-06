@@ -1,0 +1,56 @@
+### kubectl get nodes
+NAME                       STATUS     ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+latihan-k6-control-plane   Ready      control-plane   12d   v1.37.0   172.29.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker          NotReady   <none>          12d   v1.37.0   172.29.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker2         Ready      <none>          12d   v1.37.0   172.29.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+### Pod tidak Running
+NAMESPACE            NAME                                                     READY   STATUS    RESTARTS         AGE     IP            NODE                       NOMINATED NODE   READINESS GATES
+
+### Deployment/Service/Endpoints aplikasi
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/customer-app   2/2     2            2           12d
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/customer-app   NodePort    10.96.157.10   <none>        80:30080/TCP   12d
+service/kubernetes     ClusterIP   10.96.0.1      <none>        443/TCP        12d
+
+NAME                     ENDPOINTS                     AGE
+endpoints/customer-app   10.244.1.2:80,10.244.1.7:80   12d
+endpoints/kubernetes     172.29.0.4:6443               12d
+
+### Monitoring
+NAME                                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/blackbox-prometheus-blackbox-exporter   1/1     1            1           12d
+deployment.apps/monitoring-grafana                      0/0     0            0           12d
+deployment.apps/monitoring-kube-prometheus-operator     1/1     1            1           12d
+deployment.apps/monitoring-kube-state-metrics           1/1     1            1           12d
+
+NAME                                                                READY   AGE
+statefulset.apps/prometheus-monitoring-kube-prometheus-prometheus   1/1     12d
+
+### Event terbaru
+monitoring           2m15s       Normal    SuccessfulCreate               statefulset/prometheus-monitoring-kube-prometheus-prometheus   Create Pod prometheus-monitoring-kube-prometheus-prometheus-0 in StatefulSet prometheus-monitoring-kube-prometheus-prometheus successful
+monitoring           2m15s       Normal    Started                        pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container started
+monitoring           2m15s       Normal    Created                        pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container created
+monitoring           2m15s       Normal    Pulled                         pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2" already present on machine and can be accessed by the pod
+monitoring           2m15s       Normal    Scheduled                      pod/prometheus-monitoring-kube-prometheus-prometheus-0         Successfully assigned monitoring/prometheus-monitoring-kube-prometheus-prometheus-0 to latihan-k6-control-plane
+monitoring           2m14s       Normal    Pulled                         pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container image "quay.io/prometheus/prometheus:v3.16.0-distroless" already present on machine and can be accessed by the pod
+monitoring           2m14s       Normal    Pulled                         pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2" already present on machine and can be accessed by the pod
+monitoring           2m14s       Normal    Started                        pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container started
+monitoring           2m14s       Normal    Created                        pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container created
+monitoring           2m14s       Normal    Created                        pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container created
+monitoring           2m14s       Normal    Started                        pod/prometheus-monitoring-kube-prometheus-prometheus-0         Container started
+monitoring           57s         Normal    ScalingReplicaSet              deployment/monitoring-grafana                                  Scaled down replica set monitoring-grafana-5b75b78556 from 1 to 0
+monitoring           57s         Normal    SuccessfulDelete               replicaset/monitoring-grafana-5b75b78556                       Deleted pod: monitoring-grafana-5b75b78556-ghl5p
+monitoring           57s         Normal    Killing                        pod/monitoring-grafana-5b75b78556-ghl5p                        Stopping container grafana
+monitoring           57s         Normal    Killing                        pod/monitoring-grafana-5b75b78556-ghl5p                        Stopping container grafana-sc-datasources
+monitoring           57s         Normal    Killing                        pod/monitoring-grafana-5b75b78556-ghl5p                        Stopping container grafana-sc-dashboard
+monitoring           3s          Warning   NodeNotReady                   pod/monitoring-prometheus-node-exporter-swvpj                  Node is not ready
+kube-system          3s          Warning   NodeNotReady                   pod/kindnet-vs9js                                              Node is not ready
+kube-system          3s          Warning   NodeNotReady                   pod/kube-proxy-llqzg                                           Node is not ready
+default              3s          Normal    NodeNotReady                   node/latihan-k6-worker                                         Node latihan-k6-worker status is now: NodeNotReady
+
+### Data uji
+FILE DATA UJI TIDAK ADA

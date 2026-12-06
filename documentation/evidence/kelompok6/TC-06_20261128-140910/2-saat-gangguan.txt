@@ -1,0 +1,56 @@
+# 2-saat-gangguan — 2026-11-28 14:11:04 WIB
+
+## Node
+NAME                       STATUS     ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+latihan-k6-control-plane   Ready      control-plane   4d4h   v1.37.0   172.29.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker          NotReady   <none>          4d4h   v1.37.0   172.29.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker2         Ready      <none>          4d4h   v1.37.0   172.29.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+## Aplikasi (default)
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES              SELECTOR
+deployment.apps/customer-app   2/2     2            2           4d4h   web          nginx:1.27-alpine   app=customer-app
+
+NAME                                READY   STATUS    RESTARTS   AGE     IP           NODE                 NOMINATED NODE   READINESS GATES
+pod/customer-app-7f779f6b5c-8rkvg   1/1     Running   0          4m21s   10.244.1.9   latihan-k6-worker2   <none>           <none>
+pod/customer-app-7f779f6b5c-sxtwc   1/1     Running   0          4m21s   10.244.1.8   latihan-k6-worker2   <none>           <none>
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+service/customer-app   NodePort    10.96.157.10   <none>        80:30080/TCP   4d4h   app=customer-app
+service/kubernetes     ClusterIP   10.96.0.1      <none>        443/TCP        4d4h   <none>
+
+NAME                     ENDPOINTS                     AGE
+endpoints/customer-app   10.244.1.8:80,10.244.1.9:80   4d4h
+endpoints/kubernetes     172.29.0.3:6443               4d4h
+
+## Pod tidak Running (seluruh cluster)
+NAMESPACE            NAME                                                     READY   STATUS    RESTARTS      AGE
+
+## Monitoring
+NAME                                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/blackbox-prometheus-blackbox-exporter   0/1     1            0           4d3h
+deployment.apps/monitoring-grafana                      0/1     1            0           4d4h
+deployment.apps/monitoring-kube-prometheus-operator     0/1     1            0           4d4h
+deployment.apps/monitoring-kube-state-metrics           0/1     1            0           4d4h
+
+NAME                                                                READY   AGE
+statefulset.apps/prometheus-monitoring-kube-prometheus-prometheus   1/1     4d3h
+
+## Metrik Prometheus
+sum(kube_node_status_condition{condition="Ready",status="true"}) => 
+probe_success{job=~".*customer-app.*"} => 
+kube_deployment_status_replicas_available{namespace="default",deployment="customer-app"} => 
+ALERTS{alertstate="firing"} => {"__name__":"ALERTS","alertname":"Watchdog","alertstate":"firing","severity":"none"} = 1 
+
+## Grafana /api/health: HTTP 000
+
+## Catatan
+kubectl describe node latihan-k6-worker:
+Conditions:
+  Type             Status    LastHeartbeatTime                 LastTransitionTime                Reason              Message
+  ----             ------    -----------------                 ------------------                ------              -------
+  MemoryPressure   Unknown   Sat, 28 Nov 2026 14:07:51 +0700   Sat, 28 Nov 2026 14:10:03 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+  DiskPressure     Unknown   Sat, 28 Nov 2026 14:07:51 +0700   Sat, 28 Nov 2026 14:10:03 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+  PIDPressure      Unknown   Sat, 28 Nov 2026 14:07:51 +0700   Sat, 28 Nov 2026 14:10:03 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+  Ready            Unknown   Sat, 28 Nov 2026 14:07:51 +0700   Sat, 28 Nov 2026 14:10:03 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+Addresses:

@@ -1,0 +1,45 @@
+
+========== Identitas ==========
+Host   : latihan-k6-worker
+Waktu  : 2026-11-28 07:05:22 UTC
+OS     : Debian GNU/Linux 13 (trixie)
+Kernel : 7.0.14-linuxkit
+
+========== V-01 / V-02 Konfigurasi SSH ==========
+sshd tidak terpasang di node ini.
+
+========== V-03 Firewall ==========
+ufw / firewalld tidak ditemukan.
+
+========== V-04 / V-05 Port yang mendengarkan ==========
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                
+udp   UNCONN 0      0         127.0.0.11:38134      0.0.0.0:*                                          
+tcp   LISTEN 0      4096       127.0.0.1:42063      0.0.0.0:*    users:(("containerd",pid=123,fd=16))  
+tcp   LISTEN 0      4096      127.0.0.11:38129      0.0.0.0:*                                          
+tcp   LISTEN 0      4096       127.0.0.1:10248      0.0.0.0:*    users:(("kubelet",pid=214,fd=27))     
+tcp   LISTEN 0      4096       127.0.0.1:10249      0.0.0.0:*    users:(("kube-proxy",pid=1064,fd=13)) 
+tcp   LISTEN 0      4096               *:9100             *:*    users:(("node_exporter",pid=929,fd=4))
+tcp   LISTEN 0      4096               *:10250            *:*    users:(("kubelet",pid=214,fd=28))     
+tcp   LISTEN 0      4096               *:10256            *:*    users:(("kube-proxy",pid=1064,fd=10)) 
+
+========== V-07 Pengguna dengan sudo ==========
+sudo:x:27:
+
+========== V-08 Paket yang dapat diperbarui ==========
+Jumlah paket: 0
+
+========== V-09 Swap ==========
+NAME          TYPE  SIZE USED PRIO
+/var/lib/swap file 1024M   0B   -1
+
+========== Layanan Kubernetes ==========
+kubelet      active
+containerd   active
+docker       inactive
+
+========== V-10 Lynis ==========
+[2C- Checking vulnerable packages[29C [ WARNING ]
+  Warnings (1):
+  Suggestions (38):
+  Hardening index : 65 [#############       ]
+  Tests performed : 244

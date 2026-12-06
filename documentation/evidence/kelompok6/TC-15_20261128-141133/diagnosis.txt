@@ -1,0 +1,57 @@
+### kubectl get nodes
+NAME                       STATUS     ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+latihan-k6-control-plane   Ready      control-plane   4d4h   v1.37.0   172.29.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker          NotReady   <none>          4d4h   v1.37.0   172.29.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+latihan-k6-worker2         Ready      <none>          4d4h   v1.37.0   172.29.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+### Pod tidak Running
+NAMESPACE            NAME                                                     READY   STATUS        RESTARTS      AGE     IP            NODE                       NOMINATED NODE   READINESS GATES
+monitoring           monitoring-grafana-568b4d5754-qpqq2                      3/3     Terminating   3 (79s ago)   4m52s   10.244.2.4    latihan-k6-worker          <none>           <none>
+
+### Deployment/Service/Endpoints aplikasi
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/customer-app   2/2     2            2           4d4h
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/customer-app   NodePort    10.96.157.10   <none>        80:30080/TCP   4d4h
+service/kubernetes     ClusterIP   10.96.0.1      <none>        443/TCP        4d4h
+
+NAME                     ENDPOINTS                     AGE
+endpoints/customer-app   10.244.1.8:80,10.244.1.9:80   4d4h
+endpoints/kubernetes     172.29.0.3:6443               4d4h
+
+### Monitoring
+NAME                                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/blackbox-prometheus-blackbox-exporter   0/1     1            0           4d3h
+deployment.apps/monitoring-grafana                      0/0     0            0           4d4h
+deployment.apps/monitoring-kube-prometheus-operator     0/1     1            0           4d4h
+deployment.apps/monitoring-kube-state-metrics           0/1     1            0           4d4h
+
+NAME                                                                READY   AGE
+statefulset.apps/prometheus-monitoring-kube-prometheus-prometheus   1/1     4d3h
+
+### Event terbaru
+monitoring    76s         Normal    Started                        pod/monitoring-grafana-568b4d5754-qpqq2                        Container started
+monitoring    76s         Normal    Created                        pod/monitoring-grafana-568b4d5754-qpqq2                        Container created
+monitoring    76s         Normal    Started                        pod/blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km     Container started
+monitoring    73s         Normal    TaintManagerEviction           pod/blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km     Cancelling deletion of Pod monitoring/blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km
+monitoring    73s         Normal    TaintManagerEviction           pod/monitoring-kube-state-metrics-748f77ddd9-nmgv4             Cancelling deletion of Pod monitoring/monitoring-kube-state-metrics-748f77ddd9-nmgv4
+monitoring    73s         Normal    TaintManagerEviction           pod/monitoring-kube-prometheus-operator-649d689d4c-xcj4w       Cancelling deletion of Pod monitoring/monitoring-kube-prometheus-operator-649d689d4c-xcj4w
+monitoring    73s         Normal    TaintManagerEviction           pod/monitoring-grafana-568b4d5754-qpqq2                        Cancelling deletion of Pod monitoring/monitoring-grafana-568b4d5754-qpqq2
+monitoring    57s         Warning   Unhealthy                      pod/monitoring-kube-prometheus-operator-649d689d4c-xcj4w       Readiness probe failed: Get "https://10.244.2.2:10250/healthz": dial tcp 10.244.2.2:10250: connect: connection refused
+monitoring    57s         Warning   Unhealthy                      pod/monitoring-kube-prometheus-operator-649d689d4c-xcj4w       Liveness probe failed: Get "https://10.244.2.2:10250/healthz": dial tcp 10.244.2.2:10250: connect: connection refused
+monitoring    52s         Warning   Unhealthy                      pod/monitoring-kube-state-metrics-748f77ddd9-nmgv4             Readiness probe failed: Get "http://10.244.2.3:8081/readyz": dial tcp 10.244.2.3:8081: connect: connection refused
+monitoring    52s         Normal    Killing                        pod/monitoring-kube-state-metrics-748f77ddd9-nmgv4             Container kube-state-metrics failed liveness probe, will be restarted
+monitoring    52s         Warning   Unhealthy                      pod/monitoring-kube-state-metrics-748f77ddd9-nmgv4             Liveness probe failed: Get "http://10.244.2.3:8080/livez": dial tcp 10.244.2.3:8080: connect: connection refused
+monitoring    51s         Normal    SuccessfulDelete               replicaset/monitoring-grafana-568b4d5754                       Deleted pod: monitoring-grafana-568b4d5754-qpqq2
+monitoring    51s         Normal    ScalingReplicaSet              deployment/monitoring-grafana                                  Scaled down replica set monitoring-grafana-568b4d5754 from 1 to 0
+default       3s          Normal    NodeNotReady                   node/latihan-k6-worker                                         Node latihan-k6-worker status is now: NodeNotReady
+monitoring    3s          Warning   NodeNotReady                   pod/blackbox-prometheus-blackbox-exporter-55b6bdcdbc-vg5km     Node is not ready
+kube-system   3s          Warning   NodeNotReady                   pod/kube-proxy-llqzg                                           Node is not ready
+kube-system   3s          Warning   NodeNotReady                   pod/kindnet-vs9js                                              Node is not ready
+monitoring    3s          Warning   NodeNotReady                   pod/monitoring-prometheus-node-exporter-rghsw                  Node is not ready
+monitoring    3s          Warning   NodeNotReady                   pod/monitoring-grafana-568b4d5754-qpqq2                        Node is not ready
+
+### Data uji
+FILE DATA UJI TIDAK ADA

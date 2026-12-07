@@ -1,0 +1,8 @@
+2026-12-07 21:11:03 == Backup data aplikasi (APP_STORAGE=sqlite, namespace=default)
+2026-12-07 21:11:05 integrity_check: ok
+2026-12-07 21:11:05 OK  app-20261207-211103.db  12288 byte
+2026-12-07 21:11:05 PERINGATAN: COPY_TO=/vagrant/backups tidak dapat ditulis, salinan kedua dilewati
+2026-12-07 21:11:05 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups/integrasi
+2026-12-07 21:11:05 == Restore data aplikasi dari app-20261207-211103.db
+2026-12-07 21:11:06 Kondisi sebelum restore disimpan: pre-restore-20261207-211106.db
+2026-12-07 21:11:07 OK  restore selesai dalam 1 detik

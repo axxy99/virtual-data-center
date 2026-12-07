@@ -1,0 +1,65 @@
+2026-11-28 14:05:51 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-11-28 14:05:51 OK  app-20261128-140551.tgz  297 byte
+2026-11-28 14:05:51 == Snapshot etcd
+2026-11-28 14:05:52 OK  etcd-20261128-140551.db  19943456 byte
+2026-11-28 14:05:52 == Ekspor objek Kubernetes namespace default
+2026-11-28 14:05:52 OK  objects-20261128-140551.yaml  9547 byte
+2026-11-28 14:05:52 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-11-28 14:07:07 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-11-28 14:07:07 OK  app-20261128-140707.tgz  408 byte
+2026-11-28 14:07:07 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-11-28 14:07:08 == Restore data aplikasi dari app-20261128-140707.tgz
+2026-11-28 14:07:08 Isi /usr/share/nginx/html setelah restore:
+2026-11-28 14:07:08 OK  restore selesai dalam 0 detik
+2026-11-28 14:11:33 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-11-28 14:11:34 OK  app-20261128-141133.tgz  412 byte
+2026-11-28 14:11:34 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-11-28 14:12:44 == Restore data aplikasi dari app-20261128-141133.tgz
+2026-11-28 14:12:44 Isi /usr/share/nginx/html setelah restore:
+2026-11-28 14:12:44 OK  restore selesai dalam 0 detik
+2026-12-01 11:16:33 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-12-01 11:16:34 OK  app-20261201-111633.tgz  412 byte
+2026-12-01 11:16:34 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-01 11:16:35 == Snapshot etcd
+2026-12-01 11:16:37 OK  etcd-20261201-111635.db  26464288 byte
+2026-12-01 11:16:37 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-01 11:16:39 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-12-01 11:16:40 OK  app-20261201-111639.tgz  415 byte
+2026-12-01 11:16:40 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-01 11:16:40 == Restore data aplikasi dari app-20261201-111639.tgz
+2026-12-01 11:16:40 Isi /usr/share/nginx/html setelah restore:
+2026-12-01 11:16:40 OK  restore selesai dalam 0 detik
+2026-12-06 22:09:00 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-12-06 22:09:01 OK  app-20261206-220900.tgz  418 byte
+2026-12-06 22:09:01 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-06 22:09:32 == Restore data aplikasi dari app-20261206-220900.tgz
+2026-12-06 22:09:32 Isi /usr/share/nginx/html setelah restore:
+2026-12-06 22:09:33 OK  restore selesai dalam 1 detik
+2026-12-06 22:43:26 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-12-06 22:43:26 OK  app-20261206-224326.tgz  415 byte
+2026-12-06 22:43:26 == Snapshot etcd
+2026-12-06 22:43:27 OK  etcd-20261206-224326.db  27279392 byte
+2026-12-06 22:43:27 == Ekspor objek Kubernetes namespace default
+2026-12-06 22:43:27 OK  objects-20261206-224326.yaml  9550 byte
+2026-12-06 22:43:27 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-06 22:44:41 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-12-06 22:44:41 OK  app-20261206-224441.tgz  417 byte
+2026-12-06 22:44:41 Retensi: hapus app-20261128-140551.tgz
+2026-12-06 22:44:41 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-06 22:44:45 == Restore data aplikasi dari app-20261206-224441.tgz
+2026-12-06 22:44:45 Isi /usr/share/nginx/html setelah restore:
+2026-12-06 22:44:45 OK  restore selesai dalam 0 detik
+2026-12-06 22:45:27 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-12-06 22:45:27 OK  app-20261206-224527.tgz  414 byte
+2026-12-06 22:45:27 Retensi: hapus app-20261128-140707.tgz
+2026-12-06 22:45:27 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-06 22:45:30 == Restore data aplikasi dari app-20261206-224527.tgz
+2026-12-06 22:45:31 Isi /usr/share/nginx/html setelah restore:
+2026-12-06 22:45:31 OK  restore selesai dalam 0 detik
+2026-12-06 22:54:01 == Backup data aplikasi (APP_STORAGE=files, namespace=default)
+2026-12-06 22:54:01 OK  app-20261206-225401.tgz  415 byte
+2026-12-06 22:54:01 Retensi: hapus app-20261128-141133.tgz
+2026-12-06 22:54:01 Selesai. Lokasi backup: /Users/mazizbq/Documents/tugas besar praktikum/virtual-data-center/backups
+2026-12-06 22:55:23 == Restore data aplikasi dari app-20261206-225401.tgz
+2026-12-06 22:55:23 Isi /usr/share/nginx/html setelah restore:
+2026-12-06 22:55:23 OK  restore selesai dalam 0 detik

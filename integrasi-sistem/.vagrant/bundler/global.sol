@@ -1,0 +1,1 @@
+{"dependencies":[["vagrant-qemu",["= 0.6.3"]],["vagrant-vmware-desktop",["= 3.0.5"]]],"checksum":"d20c8f5341aa03d870de749c89b55d46720de0c9ea574e1cc564f46c9a076663","vagrant_version":"2.4.9"}

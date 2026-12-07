@@ -1,0 +1,269 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"nusantara-customer"},"name":"nusantara-customer","namespace":"default"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"nusantara-customer"}},"template":{"metadata":{"labels":{"app":"nusantara-customer"}},"spec":{"containers":[{"envFrom":[{"configMapRef":{"name":"nusantara-customer-config"}}],"image":"docker.io/lenitriagstn/nusantara-customer:v1.0.2","imagePullPolicy":"IfNotPresent","livenessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":20},"name":"customer-app","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":5,"periodSeconds":10},"resources":{"limits":{"cpu":"250m","memory":"192Mi"},"requests":{"cpu":"50m","memory":"64Mi"}},"volumeMounts":[{"mountPath":"/app/data","name":"customer-data"}]}],"volumes":[{"name":"customer-data","persistentVolumeClaim":{"claimName":"nusantara-customer-pvc"}}]}}}}
+    creationTimestamp: "2026-12-07T13:58:14Z"
+    generation: 1
+    labels:
+      app: nusantara-customer
+    name: nusantara-customer
+    namespace: default
+    resourceVersion: "2583"
+    uid: d1242061-ee12-4a18-b1d2-6e3306a9cf96
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: nusantara-customer
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: nusantara-customer
+      spec:
+        containers:
+        - envFrom:
+          - configMapRef:
+              name: nusantara-customer-config
+          image: docker.io/lenitriagstn/nusantara-customer:v1.0.2
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: customer-app
+          ports:
+          - containerPort: 8080
+            name: http
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 250m
+              memory: 192Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /app/data
+            name: customer-data
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - name: customer-data
+          persistentVolumeClaim:
+            claimName: nusantara-customer-pvc
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-12-07T13:59:19Z"
+      lastUpdateTime: "2026-12-07T13:59:19Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-07T13:58:14Z"
+      lastUpdateTime: "2026-12-07T13:59:19Z"
+      message: ReplicaSet "nusantara-customer-7df5b895fb" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    updatedReplicas: 2
+- apiVersion: v1
+  kind: Service
+  metadata:
+    creationTimestamp: "2026-12-07T13:39:32Z"
+    labels:
+      component: apiserver
+      provider: kubernetes
+    name: kubernetes
+    namespace: default
+    resourceVersion: "199"
+    uid: fcdd6963-91ee-47fc-83c3-1152a4563075
+  spec:
+    clusterIP: 10.96.0.1
+    clusterIPs:
+    - 10.96.0.1
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 6443
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"labels":{"app":"nusantara-customer"},"name":"nusantara-customer-service","namespace":"default"},"spec":{"ports":[{"name":"http","nodePort":30080,"port":8080,"targetPort":"http"}],"selector":{"app":"nusantara-customer"},"type":"NodePort"}}
+    creationTimestamp: "2026-12-07T13:58:14Z"
+    labels:
+      app: nusantara-customer
+    name: nusantara-customer-service
+    namespace: default
+    resourceVersion: "2428"
+    uid: fcd7cd48-85e4-479e-9be1-527e76e31240
+  spec:
+    clusterIP: 10.104.201.24
+    clusterIPs:
+    - 10.104.201.24
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      nodePort: 30080
+      port: 8080
+      protocol: TCP
+      targetPort: http
+    selector:
+      app: nusantara-customer
+    sessionAffinity: None
+    type: NodePort
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIMu8Ydw2hUbAwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEyMDcxMzMyMzBaFw0zNjEyMDQxMzM3MzBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQCk1VMOw1glxZm0cvSTtdCfWb7zTUufJOUAxae0mYCVbofOgxBvLBTuvmyq
+      qAUBaO6kqBMW3MTgYdmiz9Xkq1ZNhI/bX7CncqGHAkFewcrEVjI4GHMBMPqFEcxR
+      BhVi0HCUt/TCotwtGKKObkg72nWPWWAXTWqcguLshwy7uSmgYXvxduCZBlgRQ5dK
+      AR4RhILJHT5xzVdR+XoEhyBmzb2JFJdbHmJZu9jgK7Rfqiu6hwbd0j+t1QJzU6R+
+      x39I4mo4niC4Pz4Lmauqhnt3O0PbnAcvMKx/ywJWSB3BwGgqs1qVr7nX/B35zdLd
+      Jjqky1j1dwuhlVa8dOkAExwr4vUbAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBRd7QUhvu0fFoVihDdWiknMvGIH5jAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCOf9RRPG9R
+      p7Is+/vKifizMTPBPV8a/LVKahaQljeUski+QWYClY1cj0Krd9f+ojeSGHkwD2l6
+      TaauJmjMgzG7TiFbgMPE2LAySuAPHq5KyokC7xEGmDn+JFinr7y3sQTr1HFof5Ob
+      hzR+dXzwUtrXmmIuggApDXEpQ2pR8naqGUI4drmCnxGNtWTx/BqlqKVGNtbgxrPS
+      5cch70Bzytug9nSwlLVlcSkcnwDGs3vFn7YJzkCNzVp4BWZXzZCpWpg/KAgqe9zS
+      kYTFBGAIyFlFSvXUEIEU49usCtcCuRFpDc3X/0GeztXiKX2PTS+GkUSh/8tNqba9
+      osrxPUEazWWd
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-12-07T13:39:39Z"
+    name: kube-root-ca.crt
+    namespace: default
+    resourceVersion: "313"
+    uid: 7fee6d09-47bd-49ee-b6ca-9b26866ebc10
+- apiVersion: v1
+  data:
+    APP_NAME: Nusantara Customer Service
+    APP_VERSION: v1.0.2
+    DB_PATH: /app/data/customers.db
+    PORT: "8080"
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"APP_NAME":"Nusantara Customer Service","APP_VERSION":"v1.0.2","DB_PATH":"/app/data/customers.db","PORT":"8080"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app":"nusantara-customer"},"name":"nusantara-customer-config","namespace":"default"}}
+    creationTimestamp: "2026-12-07T13:58:14Z"
+    labels:
+      app: nusantara-customer
+    name: nusantara-customer-config
+    namespace: default
+    resourceVersion: "2423"
+    uid: 80c2b6b8-8228-45b8-9c5c-300e0e2a5f5e
+- apiVersion: v1
+  data:
+    DB_PASSWORD: cGxhY2Vob2xkZXItYmVsdW0tZGlwYWthaQ==
+  kind: Secret
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Secret","metadata":{"annotations":{},"labels":{"app":"nusantara-customer"},"name":"nusantara-customer-secret","namespace":"default"},"stringData":{"DB_PASSWORD":"placeholder-belum-dipakai"},"type":"Opaque"}
+    creationTimestamp: "2026-12-07T13:58:14Z"
+    labels:
+      app: nusantara-customer
+    name: nusantara-customer-secret
+    namespace: default
+    resourceVersion: "2424"
+    uid: 39caff9e-f8d4-49c8-9b8a-734353f1f7c1
+  type: Opaque
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"annotations":{},"labels":{"app":"nusantara-customer"},"name":"nusantara-customer-pvc","namespace":"default"},"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}},"storageClassName":"manual","volumeName":"nusantara-customer-pv"}}
+      pv.kubernetes.io/bind-completed: "yes"
+    creationTimestamp: "2026-12-07T13:58:14Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: nusantara-customer
+    name: nusantara-customer-pvc
+    namespace: default
+    resourceVersion: "2490"
+    uid: 1d81b642-04c6-4f48-97e7-286f273849e9
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 1Gi
+    storageClassName: manual
+    volumeMode: Filesystem
+    volumeName: nusantara-customer-pv
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 1Gi
+    phase: Bound
+kind: List
+metadata:
+  resourceVersion: ""

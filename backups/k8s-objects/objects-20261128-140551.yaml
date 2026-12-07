@@ -1,0 +1,258 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"customer-app"},"name":"customer-app","namespace":"default"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"customer-app"}},"template":{"metadata":{"labels":{"app":"customer-app"}},"spec":{"containers":[{"image":"nginx:1.27-alpine","livenessProbe":{"httpGet":{"path":"/health","port":"http"},"periodSeconds":10},"name":"web","ports":[{"containerPort":80,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"periodSeconds":5},"resources":{"limits":{"memory":"64Mi"},"requests":{"cpu":"20m","memory":"32Mi"}},"volumeMounts":[{"mountPath":"/usr/share/nginx/html","name":"data"}]}],"initContainers":[{"command":["sh","-c","echo OK \u003e /data/health\n[ -f /data/index.html ] || echo '\u003ch1\u003eSTI Digital Services\u003c/h1\u003e\u003cp\u003eAplikasi dummy latihan Kelompok 6\u003c/p\u003e' \u003e /data/index.html\n[ -f /data/pelanggan.csv ] || printf 'id,nama,telepon\\n1,Pelanggan Contoh,08120000000\\n' \u003e /data/pelanggan.csv\n"],"image":"busybox:1.36","name":"init-data","volumeMounts":[{"mountPath":"/data","name":"data"}]}],"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"customer-data"}}]}}}}
+    creationTimestamp: "2026-11-24T03:08:12Z"
+    generation: 1
+    labels:
+      app: customer-app
+    name: customer-app
+    namespace: default
+    resourceVersion: "781"
+    uid: ca658065-fe6d-4e1b-a6ae-8fce311e2d8f
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: customer-app
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: customer-app
+      spec:
+        containers:
+        - image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: web
+          ports:
+          - containerPort: 80
+            name: http
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /usr/share/nginx/html
+            name: data
+        dnsPolicy: ClusterFirst
+        initContainers:
+        - command:
+          - sh
+          - -c
+          - |
+            echo OK > /data/health
+            [ -f /data/index.html ] || echo '<h1>STI Digital Services</h1><p>Aplikasi dummy latihan Kelompok 6</p>' > /data/index.html
+            [ -f /data/pelanggan.csv ] || printf 'id,nama,telepon\n1,Pelanggan Contoh,08120000000\n' > /data/pelanggan.csv
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          name: init-data
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /data
+            name: data
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: customer-data
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-11-24T03:08:42Z"
+      lastUpdateTime: "2026-11-24T03:08:42Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-24T03:08:12Z"
+      lastUpdateTime: "2026-11-24T03:08:42Z"
+      message: ReplicaSet "customer-app-7f779f6b5c" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"labels":{"app":"customer-app"},"name":"customer-app","namespace":"default"},"spec":{"ports":[{"name":"http","nodePort":30080,"port":80,"targetPort":"http"}],"selector":{"app":"customer-app"},"type":"NodePort"}}
+    creationTimestamp: "2026-11-24T03:08:12Z"
+    labels:
+      app: customer-app
+    name: customer-app
+    namespace: default
+    resourceVersion: "651"
+    uid: 657ad273-f9a4-40a8-a55a-4127c9c21abd
+  spec:
+    clusterIP: 10.96.157.10
+    clusterIPs:
+    - 10.96.157.10
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      nodePort: 30080
+      port: 80
+      protocol: TCP
+      targetPort: http
+    selector:
+      app: customer-app
+    sessionAffinity: None
+    type: NodePort
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    creationTimestamp: "2026-11-24T03:07:47Z"
+    labels:
+      component: apiserver
+      provider: kubernetes
+    name: kubernetes
+    namespace: default
+    resourceVersion: "251"
+    uid: 6d7315f2-714c-4635-ab20-28e8906f4b4b
+  spec:
+    clusterIP: 10.96.0.1
+    clusterIPs:
+    - 10.96.0.1
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 6443
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIVHRAGwbDF8swDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjExMjQwMzAyNDRaFw0zNjExMjEwMzA3NDRaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQDL0LIgZZc4+tNQ47pqh4WkuHBE7BZ25bZYokOwhf7l4VXoyIpPcA1940jr
+      3KrZxrW0Lmx4oRe0/PwJiAm2EAGRPA6e+dY+Ln5JLnFkAVgqU1Bn0jfqBvhQXSNh
+      p6SrB0Dng8Q+yAwC1g/eyhRk8k/o/f2CUYkUBaDNMSFbv5D3A41riDTub+JprkSR
+      0wvNhcVfrYW1aLYsYPUXULlBzZG1scHFXibtNnR/qM4sM6JmNhL5BXB/Narmc7Yx
+      zdRM0hoGBJGTCYkl7EHvjbHCo57no3OIuHwBpDGIB7htIYknYqZXEWGjrIa98xNy
+      +kr3f82rMbGXG38U5tqRV+jYRk1lAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBR93Tne/vCeGrJvMjnCW/du8g0oSTAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCqKtPf2LYj
+      cmmcYbMKATUvVwmepOxxIcYvDVjSJkGShF5RvMqfCAclkqACxBOQuIb3ZxNQSmcG
+      SE7R4ThUo6jVv+7EVkhLv5Z4XEzxFQDIjAjkDUOiSonA0UYFZTBLffsLxKTcF4qX
+      PvBH7J7gVOEXbthp1NSfm1IiZEiVwI4va3pvYUDjWXNREiqRA7E5adE1lopqsxn5
+      GtHs93AMeslawxWbcJQP8MlN8SPf0wacxwtNODuktqhcpofM3wDk4A3P09qwWV3N
+      vC1M+8N1j72wn6xq7APHQpp9Z8KmiIv7Npt2bO3asBVQihMX7QH8ZZlNgw2Y23hf
+      Q6VUg243QY23
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-24T03:07:55Z"
+    name: kube-root-ca.crt
+    namespace: default
+    resourceVersion: "397"
+    uid: 58f2f9cf-c6c6-4a05-90fa-8a9d6f7da3ad
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"annotations":{},"labels":{"app":"customer-app"},"name":"customer-data","namespace":"default"},"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"100Mi"}}}}
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+      volume.beta.kubernetes.io/storage-provisioner: rancher.io/local-path
+      volume.kubernetes.io/selected-node: latihan-k6-worker2
+      volume.kubernetes.io/storage-provisioner: rancher.io/local-path
+    creationTimestamp: "2026-11-24T03:08:12Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: customer-app
+    name: customer-data
+    namespace: default
+    resourceVersion: "688"
+    uid: 43109145-b8c8-4024-bfa8-c64aa031bbd1
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 100Mi
+    storageClassName: standard
+    volumeMode: Filesystem
+    volumeName: pvc-43109145-b8c8-4024-bfa8-c64aa031bbd1
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 100Mi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-11-24T03:08:16Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+kind: List
+metadata:
+  resourceVersion: ""

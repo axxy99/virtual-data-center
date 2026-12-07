@@ -1,0 +1,32 @@
+---
+# Tambahan integrasi K6: paket containerd.io dari repo Docker (docker.yml K2) menonaktifkan
+# plugin CRI dan memakai cgroupfs. kubeadm butuh CRI aktif + SystemdCgroup = true;
+# kubernetes.yml K2 hanya MEMERIKSA hal itu, jadi langkah ini yang menyiapkannya.
+- name: Menyiapkan containerd sebagai runtime CRI Kubernetes
+  hosts: kubernetes_cluster
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Memeriksa konfigurasi containerd saat ini
+      ansible.builtin.command: containerd config dump
+      register: ctr_dump
+      changed_when: false
+
+    - name: Membuat konfigurasi default containerd (CRI aktif)
+      ansible.builtin.shell: containerd config default > /etc/containerd/config.toml
+      when: "'SystemdCgroup = true' not in ctr_dump.stdout"
+      register: ctr_default
+
+    - name: Mengaktifkan SystemdCgroup
+      ansible.builtin.replace:
+        path: /etc/containerd/config.toml
+        regexp: 'SystemdCgroup = false'
+        replace: 'SystemdCgroup = true'
+      register: ctr_cgroup
+
+    - name: Memulai ulang containerd bila konfigurasi berubah
+      ansible.builtin.systemd:
+        name: containerd
+        state: restarted
+      when: ctr_default is changed or ctr_cgroup is changed

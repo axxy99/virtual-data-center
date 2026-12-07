@@ -1,0 +1,26 @@
+/backup/app/:
+total 24
+drwxrwxr-x 2 vagrant vagrant  4096 Dec  7 14:09 .
+drwxr-x--- 5 vagrant vagrant  4096 Dec  7 14:09 ..
+-rw-rw-r-- 1 vagrant vagrant 12288 Dec  7 14:09 app-20261207-140951.db
+-rw-rw-r-- 1 vagrant vagrant    89 Dec  7 14:09 app-20261207-140951.db.sha256
+
+/backup/etcd/:
+total 28064
+drwxrwxr-x 2 vagrant vagrant     4096 Dec  7 14:09 .
+drwxr-x--- 5 vagrant vagrant     4096 Dec  7 14:09 ..
+-rw------- 1 vagrant vagrant 28721184 Dec  7 14:09 etcd-20261207-140951.db
+-rw-rw-r-- 1 vagrant vagrant       90 Dec  7 14:09 etcd-20261207-140951.db.sha256
+
+/backup/k8s-objects/:
+total 24
+drwxrwxr-x 2 vagrant vagrant 4096 Dec  7 14:09 .
+drwxr-x--- 5 vagrant vagrant 4096 Dec  7 14:09 ..
+-rw------- 1 vagrant vagrant 9990 Dec  7 14:09 objects-20261207-140951.yaml
+-rw-rw-r-- 1 vagrant vagrant   95 Dec  7 14:09 objects-20261207-140951.yaml.sha256
+#Ansible: K6 backup app
+0 1 * * * /opt/sti/backup-recovery/backup.sh app >> /backup/cron.log 2>&1
+#Ansible: K6 backup etcd
+30 1 * * * /opt/sti/backup-recovery/backup.sh etcd >> /backup/cron.log 2>&1
+#Ansible: K6 backup objects
+45 1 * * * /opt/sti/backup-recovery/backup.sh objects >> /backup/cron.log 2>&1

@@ -1,0 +1,31 @@
+# Sistem terintegrasi K1–K6 di MacBook (Apple Silicon, arm64).
+# Dasar: Vagrantfile Kelompok 1 (Kelompok1-ControlPlane/Vagrantfile):
+#   hostname dc-control / dc-worker1 / dc-worker2, IP 192.168.56.10–12, 2 vCPU.
+# Penyesuaian (dicatat di README.md):
+#   - box ubuntu/jammy64 hanya amd64 → bento/ubuntu-22.04 (arm64, Ubuntu 22.04 sama seperti K4)
+#   - RAM control plane 3 GB mengikuti cluster K4 (monitoring K6 berjalan di control plane)
+Vagrant.configure("2") do |config|
+
+  config.vm.box = "bento/ubuntu-22.04"
+  config.vm.box_check_update = false
+
+  nodes = [
+    { id: "control", name: "dc-control", ip: "192.168.56.10", memory: 3072, cpus: 2 },
+    { id: "worker1", name: "dc-worker1", ip: "192.168.56.11", memory: 2048, cpus: 2 },
+    { id: "worker2", name: "dc-worker2", ip: "192.168.56.12", memory: 2048, cpus: 2 },
+  ]
+
+  nodes.each do |n|
+    config.vm.define n[:id] do |m|
+      m.vm.hostname = n[:name]
+      m.vm.network "private_network", ip: n[:ip]
+      m.vm.provider "virtualbox" do |vb|
+        vb.name   = n[:name]
+        vb.memory = n[:memory]
+        vb.cpus   = n[:cpus]
+        vb.gui    = false
+      end
+    end
+  end
+
+end

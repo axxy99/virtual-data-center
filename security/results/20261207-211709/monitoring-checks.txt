@@ -1,0 +1,6 @@
+### M-01 Login Grafana dengan admin/admin (harus DITOLAK: 401)
+HTTP 401
+
+### M-02 Daftar akun Grafana (butuh password admin)
+"login":"admin"	"role":""
+"login":"viewer"	"role":""

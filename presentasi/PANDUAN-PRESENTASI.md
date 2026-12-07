@@ -29,6 +29,28 @@ perintah (`s` = lewati, `q` = berhenti). Langkah bertanda *(Opsional)* dilewati 
 
 > Jangan ketik perintah dengan komentar `# ...` langsung di Terminal Mac — zsh membacanya sebagai argumen.
 
+### 0b. Mode sistem terintegrasi 3 VM (disarankan untuk video & demo akhir)
+
+Sistem gabungan K1–K6 (3 VM Vagrant `dc-*`, cluster kubeadm, aplikasi Nusantara Customer) ada di
+`integrasi-sistem/` — lihat README di sana. VM tersimpan di **SSD eksternal "NVME 512 GB"**: colok SSD dulu,
+dan jangan cabut selama VM menyala.
+
+```bash
+cd ~/"Documents/tugas besar praktikum/virtual-data-center/integrasi-sistem"
+vagrant up
+```
+```bash
+cd ..
+source integrasi-sistem/env.sh
+bash presentasi/demo.sh cek
+```
+
+Alamat di browser: Grafana `http://192.168.56.10:30300` (password admin di `monitoring/.grafana-admin-password-asli`,
+jangan diperlihatkan), Prometheus `http://192.168.56.10:30900`, aplikasi `http://192.168.56.11:30080`.
+Semua `bash presentasi/demo.sh <nomor>` berjalan sama; latihan gangguan acak (`inject-fault.sh`) hanya untuk lab kind,
+jadi di mode ini pakai `simulate.sh` (TC-06 mematikan VM `dc-worker2` dengan Vagrant).
+Selesai: `cd integrasi-sistem && vagrant halt` sebelum SSD dilepas.
+
 ---
 
 ## Pembuka (No. 33, ±1 menit)

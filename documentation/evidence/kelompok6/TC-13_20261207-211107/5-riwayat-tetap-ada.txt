@@ -1,0 +1,4 @@
+TC-13 sistem terintegrasi — verifikasi persistensi TSDB
+Pod Prometheus dibuat ulang: 2026-12-07 21:11:56 WIB
+Sampel paling awal up{job="node-exporter"} setelah pemulihan: 21:07:49 WIB
+Kesimpulan: riwayat sebelum gangguan tetap ada (PV prometheus-pv di dc-control)

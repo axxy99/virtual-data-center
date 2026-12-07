@@ -1,0 +1,33 @@
+---
+# Dari fix-node-network.yml Kelompok 3 (K4 memakai --iface=enp0s8 di Windows).
+- name: Mengarahkan Flannel ke interface jaringan privat
+  hosts: control_plane
+  become: true
+  become_user: vagrant
+  gather_facts: false
+  environment:
+    KUBECONFIG: /home/vagrant/.kube/config
+
+  tasks:
+    - name: Memeriksa argumen Flannel
+      ansible.builtin.command:
+        cmd: kubectl -n kube-flannel get ds kube-flannel-ds -o jsonpath='{.spec.template.spec.containers[0].args}'
+      register: flannel_args
+      changed_when: false
+
+    - name: Menambahkan --iface={{ flannel_iface }}
+      ansible.builtin.command:
+        cmd: >-
+          kubectl -n kube-flannel patch ds kube-flannel-ds --type=json
+          -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--iface={{ flannel_iface }}"}]'
+      when: "('--iface=' ~ flannel_iface) not in flannel_args.stdout"
+
+    - name: Menunggu rollout Flannel selesai
+      ansible.builtin.command:
+        cmd: kubectl -n kube-flannel rollout status ds/kube-flannel-ds --timeout=180s
+      changed_when: false
+
+    - name: Menunggu semua node Ready
+      ansible.builtin.command:
+        cmd: kubectl wait --for=condition=Ready nodes --all --timeout=300s
+      changed_when: false

@@ -1,0 +1,34 @@
+### K-04 ClusterRoleBinding ke cluster-admin
+cluster-admin	Group/system:masters 
+kubeadm:cluster-admins	Group/kubeadm:cluster-admins 
+
+### K-05 Container tanpa resource limit memori (namespace default)
+nusantara-customer-7df5b895fb-mh5sz	customer-app=192Mi 
+nusantara-customer-7df5b895fb-n644r	customer-app=192Mi 
+(nilai kosong setelah '=' berarti TIDAK ada limit)
+
+### K-06 securityContext Pod/container (namespace default)
+nusantara-customer-7df5b895fb-mh5sz	pod.runAsNonRoot=	customer-app.allowPrivilegeEscalation= 
+nusantara-customer-7df5b895fb-n644r	pod.runAsNonRoot=	customer-app.allowPrivilegeEscalation= 
+
+### K-06 User yang menjalankan proses container aplikasi
+nusantara-customer-7df5b895fb-mh5sz: uid=0(root) gid=0(root) groups=0(root)
+nusantara-customer-7df5b895fb-n644r: uid=0(root) gid=0(root) groups=0(root)
+
+### K-07 / K-08 Secret di namespace default
+NAME                        TYPE     DATA   AGE
+nusantara-customer-secret   Opaque   1      23m
+
+### K-09 Probe liveness/readiness
+nusantara-customer	customer-app: liveness=/health readiness=/health 
+
+### K-10 NetworkPolicy
+No resources found
+
+### K-11 Service yang terbuka ke luar (NodePort / LoadBalancer)
+default/nusantara-customer-service	NodePort	30080 
+monitoring/monitoring-grafana	NodePort	30300 
+monitoring/monitoring-kube-prometheus-prometheus	NodePort	30900 30517 
+
+### Ingress
+No resources found

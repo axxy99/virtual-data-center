@@ -1,0 +1,16 @@
+
+Report Summary
+
+┌──────────────────────────────────────────┬────────────┬───────────────────┐
+│                  Target                  │    Type    │ Misconfigurations │
+├──────────────────────────────────────────┼────────────┼───────────────────┤
+│ prometheus/alert-rules.yaml              │ kubernetes │         0         │
+├──────────────────────────────────────────┼────────────┼───────────────────┤
+│ prometheus/probe-customer-app.yaml       │ kubernetes │         0         │
+├──────────────────────────────────────────┼────────────┼───────────────────┤
+│ prometheus/probe-nusantara-customer.yaml │ kubernetes │         0         │
+└──────────────────────────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+

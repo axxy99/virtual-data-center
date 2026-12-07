@@ -1,0 +1,52 @@
+# 3-sesudah — 2026-12-07 21:10:55 WIB
+
+## Node
+NAME         STATUS   ROLES           AGE   VERSION    INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION       CONTAINER-RUNTIME
+dc-control   Ready    control-plane   31m   v1.34.13   192.168.56.10   <none>        Ubuntu 22.04.5 LTS   5.15.0-160-generic   containerd://2.4.2
+dc-worker1   Ready    <none>          28m   v1.34.13   192.168.56.11   <none>        Ubuntu 22.04.5 LTS   5.15.0-160-generic   containerd://2.4.2
+dc-worker2   Ready    <none>          28m   v1.34.13   192.168.56.12   <none>        Ubuntu 22.04.5 LTS   5.15.0-160-generic   containerd://2.4.2
+
+## Aplikasi (default)
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS     IMAGES                                             SELECTOR
+deployment.apps/nusantara-customer   2/2     2            2           12m   customer-app   docker.io/lenitriagstn/nusantara-customer:v1.0.2   app=nusantara-customer
+
+NAME                                      READY   STATUS        RESTARTS   AGE   IP           NODE         NOMINATED NODE   READINESS GATES
+pod/nusantara-customer-7df5b895fb-knz6k   1/1     Terminating   0          12m   10.244.1.3   dc-worker1   <none>           <none>
+pod/nusantara-customer-7df5b895fb-mh5sz   1/1     Running       0          15s   10.244.1.6   dc-worker1   <none>           <none>
+pod/nusantara-customer-7df5b895fb-n644r   1/1     Running       0          15s   10.244.1.7   dc-worker1   <none>           <none>
+pod/nusantara-customer-7df5b895fb-snfqz   1/1     Terminating   0          32s   10.244.1.5   dc-worker1   <none>           <none>
+
+NAME                                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/kubernetes                   ClusterIP   10.96.0.1       <none>        443/TCP          31m   <none>
+service/nusantara-customer-service   NodePort    10.104.201.24   <none>        8080:30080/TCP   12m   app=nusantara-customer
+
+NAME                                   ENDPOINTS                         AGE
+endpoints/kubernetes                   192.168.56.10:6443                31m
+endpoints/nusantara-customer-service   10.244.1.6:8080,10.244.1.7:8080   12m
+
+## Pod tidak Running (seluruh cluster)
+NAMESPACE      NAME                                                     READY   STATUS        RESTARTS   AGE
+default        nusantara-customer-7df5b895fb-knz6k                      1/1     Terminating   0          12m
+default        nusantara-customer-7df5b895fb-snfqz                      1/1     Terminating   0          32s
+
+## Monitoring
+NAME                                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/blackbox-prometheus-blackbox-exporter   1/1     1            1           5m23s
+deployment.apps/monitoring-grafana                      1/1     1            1           10m
+deployment.apps/monitoring-kube-prometheus-operator     1/1     1            1           10m
+deployment.apps/monitoring-kube-state-metrics           1/1     1            1           10m
+
+NAME                                                                READY   AGE
+statefulset.apps/prometheus-monitoring-kube-prometheus-prometheus   1/1     10m
+
+## Metrik Prometheus
+sum(kube_node_status_condition{condition="Ready",status="true"}) => {} = 3 
+probe_success{job=~".*nusantara-customer.*"} => {"__name__":"probe_success","app":"nusantara-customer","instance":"http://nusantara-customer-service.default.svc.cluster.local:8080/health","job":"nusantara-customer-health","namespace":"monitoring"} = 1 
+kube_deployment_status_replicas_available{namespace="default",deployment="nusantara-customer"} => {"__name__":"kube_deployment_status_replicas_available","container":"kube-state-metrics","deployment":"nusantara-customer","endpoint":"http","instance":"10.244.0.4:8080","job":"kube-state-metrics","namespace":"default","pod":"monitoring-kube-state-metrics-f5df65c94-nsjrn","service":"monitoring-kube-state-metrics"} = 1 
+ALERTS{alertstate="firing"} => {"__name__":"ALERTS","alertname":"Watchdog","alertstate":"firing","severity":"none"} = 1 
+
+## Grafana /api/health: HTTP 200
+
+## Catatan
+Isi tc12-marker.txt setelah restart: TC12-20261207-211040

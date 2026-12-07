@@ -20,6 +20,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR" || exit 1
 PROM="${PROM_URL:-http://localhost:30900}"
 GRAF="${GRAFANA_URL:-http://localhost:30300}"
+# Sistem terintegrasi 3 VM: jalankan dulu "source integrasi-sistem/env.sh" (VDC_ENV ikut aktif).
+if [ -n "${VDC_ENV:-}" ]; then MODE=integrasi; else MODE=lab; fi
+DEP="${APP_DEPLOY:-customer-app}"                       # lab: customer-app · integrasi: nusantara-customer
+APP_URL="${APP_NODEPORT_URL:-http://localhost:30080}"
 NOMOR=0
 
 B=$'\033[1m'; C=$'\033[1;36m'; Y=$'\033[0;33m'; G=$'\033[1;32m'; R=$'\033[1;31m'; N=$'\033[0m'
@@ -52,7 +56,7 @@ q() {
     || echo "  (kosong)"
 }
 
-pw() { cat monitoring/.grafana-admin-password; }
+pw() { cat "${GRAFANA_PASSWORD_FILE:-monitoring/.grafana-admin-password}"; }
 graf_dash()  { curl -s -u "admin:$(pw)" "$GRAF/api/search?query=STI" | grep -oE '"title":"[^"]+"' || echo "(tidak ditemukan)"; }
 graf_users() { curl -s -u "admin:$(pw)" "$GRAF/api/users" | grep -oE '"login":"[^"]+"' || echo "(gagal membaca akun)"; }
 selesai() { printf '\n%s\n' "${G}Bagian $1 selesai. Silakan serahkan ke anggota berikutnya.${N}"; }
@@ -61,36 +65,42 @@ selesai() { printf '\n%s\n' "${G}Bagian $1 selesai. Silakan serahkan ke anggota 
 demo_cek() {
   judul "Pemeriksaan sebelum presentasi"
   local ok=1
-  if [ -n "${VDC_ENV:-}" ]; then echo "${R}VDC_ENV masih aktif ($VDC_ENV). Jalankan: unset VDC_ENV${N}"; ok=0; fi
   ctx="$(kubectl config current-context 2>/dev/null)"
-  case "$ctx" in kind-*) echo "Konteks kubectl : $ctx ✓" ;; *) echo "${R}Konteks kubectl '$ctx' bukan lab kind.${N}"; ok=0 ;; esac
+  if [ "$MODE" = integrasi ]; then
+    case "$ctx" in kind-*) echo "${R}VDC_ENV aktif tetapi kubectl mengarah ke lab '$ctx'. Jalankan: source integrasi-sistem/env.sh${N}"; ok=0 ;;
+      *) echo "Mode            : sistem terintegrasi 3 VM ($ctx) ✓" ;; esac
+  else
+    case "$ctx" in kind-*) echo "Konteks kubectl : $ctx ✓" ;; *) echo "${R}Konteks kubectl '$ctx' bukan lab kind.${N}"; ok=0 ;; esac
+  fi
   if kubectl get nodes >/dev/null 2>&1; then
     kubectl get nodes
     nr="$(kubectl get nodes --no-headers | grep -c ' Ready')"; [ "$nr" -eq 3 ] || { echo "${R}Belum 3 node Ready.${N}"; ok=0; }
-  else echo "${R}Cluster tidak dapat dihubungi — buka Docker Desktop, tunggu 1–2 menit.${N}"; ok=0; fi
+  else echo "${R}Cluster tidak dapat dihubungi — lab: buka Docker Desktop; integrasi: cd integrasi-sistem && vagrant up${N}"; ok=0; fi
   echo; kubectl -n monitoring get pods 2>/dev/null
   bad="$(kubectl get pods -A --no-headers 2>/dev/null | grep -vE 'Running|Completed' | wc -l | tr -d ' ')"
   [ "$bad" = "0" ] || { echo "${R}Ada $bad Pod yang tidak Running.${N}"; ok=0; }
   [ "$(curl -s -o /dev/null -w '%{http_code}' "$PROM/-/ready")" = "200" ] && echo "Prometheus      : siap ✓" || { echo "${R}Prometheus belum siap di $PROM${N}"; ok=0; }
   [ "$(curl -s -o /dev/null -w '%{http_code}' "$GRAF/api/health")" = "200" ] && echo "Grafana         : siap ✓" || { echo "${R}Grafana belum siap di $GRAF${N}"; ok=0; }
-  [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:30080/health)" = "200" ] && echo "Aplikasi dummy  : siap ✓" || { echo "${R}Aplikasi dummy tidak menjawab di :30080${N}"; ok=0; }
+  [ "$(curl -s -o /dev/null -w '%{http_code}' "$APP_URL/health")" = "200" ] && echo "Aplikasi        : siap ✓ ($APP_URL)" || { echo "${R}Aplikasi tidak menjawab di $APP_URL${N}"; ok=0; }
   [ -f testing/.fault-state ] && { echo "${R}Masih ada gangguan latihan aktif: bash testing/inject-fault.sh --reset${N}"; ok=0; }
   echo
   if [ "$ok" = 1 ]; then echo "${G}SIAP PRESENTASI ✓${N}"; else echo "${R}Belum siap — perbaiki yang merah di atas.${N}"; fi
-  echo "Tip: perbesar huruf Terminal (Cmd +) dan buka Grafana http://localhost:30300 di browser."
+  echo "Tip: perbesar huruf Terminal (Cmd +) dan buka Grafana $GRAF di browser."
 }
 
 # ------------------------------------------------------------------ 33
 demo_33() {
   judul "No. 33 Muhammad Aziz Baihaqi — Arsitektur Monitoring & Metrik Kunci"
-  step "Cluster yang dipantau" "Lab kind 1 control plane + 2 worker meniru 3 VM dc-control/dc-worker1/dc-worker2." \
+  if [ "$MODE" = integrasi ]; then CL="3 VM Vagrant dc-control/dc-worker1/dc-worker2 (Vagrantfile K1, Ansible K2, kubeadm K4, aplikasi K3/K5)."
+  else CL="Lab kind 1 control plane + 2 worker meniru 3 VM dc-control/dc-worker1/dc-worker2."; fi
+  step "Cluster yang dipantau" "$CL" \
     && run 'kubectl get nodes -o wide'
   step "Komponen monitoring dan penempatannya" "Prometheus, Grafana, kube-state-metrics, Operator, blackbox di CONTROL PLANE (perbaikan SPOF dari TC-06); node-exporter di setiap node." \
     && run 'kubectl -n monitoring get pods -o wide'
   step "Metrik kunci langsung dari Prometheus" "Contoh M-05 node Ready, M-01 CPU per node, M-09 replika aplikasi, M-11 /health aplikasi." && {
     q 'sum(kube_node_status_condition{condition="Ready",status="true"})'
     q 'round(100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))), 0.1)'
-    q 'kube_deployment_status_replicas_available{deployment="customer-app"}'
+    q "kube_deployment_status_replicas_available{deployment=\"$DEP\"}"
     q 'probe_success'
   }
   step "Verifikasi 15 metrik sekaligus" "check-metrics.sh menguji M-01 s.d. M-15 dan menyimpan bukti ke documentation/evidence/kelompok6/." \
@@ -156,8 +166,8 @@ demo_36() {
   step "Repository bebas kredensial" "Tidak ada password/token di file kerja; .gitignore melindungi backup, password Grafana, .vagrant." \
     && run 'bash security/check-repo-secrets.sh'
   step "Cek langsung: container berjalan sebagai root (temuan F-02)" "id di dalam container dan securityContext Deployment." && {
-    run 'kubectl exec deploy/customer-app -- id'
-    run "kubectl get deploy customer-app -o jsonpath='runAsNonRoot={.spec.template.spec.securityContext.runAsNonRoot}{\"\\n\"}'"
+    run "kubectl exec deploy/$DEP -- id"
+    run "kubectl get deploy $DEP -o jsonpath='runAsNonRoot={.spec.template.spec.securityContext.runAsNonRoot}{\"\\n\"}'"
   }
   step "Hasil tool audit (dijalankan dengan run-audit.sh)" "Trivy untuk image, kube-bench (CIS Benchmark) untuk cluster. Folder: ${RES:-security/results/}" && {
     run "grep -h '^Total:' ${RES}trivy-image-*.txt"

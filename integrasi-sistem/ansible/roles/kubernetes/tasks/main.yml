@@ -1,0 +1,29 @@
+---
+- name: Memastikan kubelet aktif
+  service:
+    name: kubelet
+    state: started
+    enabled: yes
+
+- name: Memastikan containerd aktif
+  service:
+    name: containerd
+    state: started
+    enabled: yes
+
+- name: Memastikan konfigurasi IP forwarding aktif
+  sysctl:
+    name: net.ipv4.ip_forward
+    value: "1"
+    state: present
+    reload: yes
+
+- name: Memastikan modul kernel overlay aktif
+  modprobe:
+    name: overlay
+    state: present
+
+- name: Memastikan modul kernel br_netfilter aktif
+  modprobe:
+    name: br_netfilter
+    state: present

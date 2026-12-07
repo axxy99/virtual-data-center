@@ -126,7 +126,7 @@ stop_worker() {
   if command -v docker >/dev/null 2>&1 && docker inspect "$WORKER" >/dev/null 2>&1; then
     docker stop "$WORKER" >/dev/null && echo "    docker stop $WORKER"
   elif [ -n "$VAGRANT_DIR" ]; then
-    (cd "$VAGRANT_DIR" && vagrant halt "$WORKER")
+    (cd "$VAGRANT_DIR" && vagrant halt "${VAGRANT_MACHINE:-${WORKER#dc-}}")   # Vagrantfile K1: worker1/worker2
   else
     pause "Matikan $WORKER secara manual (contoh: vagrant halt $WORKER), lalu tekan Enter"
   fi
@@ -135,7 +135,7 @@ start_worker() {
   if command -v docker >/dev/null 2>&1 && docker inspect "$WORKER" >/dev/null 2>&1; then
     docker start "$WORKER" >/dev/null && echo "    docker start $WORKER"
   elif [ -n "$VAGRANT_DIR" ]; then
-    (cd "$VAGRANT_DIR" && vagrant up "$WORKER")
+    (cd "$VAGRANT_DIR" && vagrant up "${VAGRANT_MACHINE:-${WORKER#dc-}}")
   else
     pause "Hidupkan kembali $WORKER (contoh: vagrant up $WORKER), lalu tekan Enter"
   fi

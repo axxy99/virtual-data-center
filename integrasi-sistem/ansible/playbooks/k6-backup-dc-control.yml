@@ -1,0 +1,52 @@
+---
+# Kelompok 6 (No. 37): memasang skrip backup di dc-control + jadwal cron (recovery-procedure.md §B).
+- name: Memasang mekanisme backup K6 di control plane
+  hosts: control_plane
+  become: true
+  gather_facts: false
+  vars:
+    repo: "{{ playbook_dir }}/../../.."
+  tasks:
+    - name: Folder skrip dan folder backup
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: vagrant
+        group: vagrant
+        mode: '0750'
+      loop: [/opt/sti, /opt/sti/backup-recovery, /opt/sti/config, /backup]
+
+    - name: Menyalin skrip backup/restore dan profil sistem asli
+      ansible.builtin.copy:
+        src: "{{ repo }}/{{ item }}"
+        dest: "/opt/sti/{{ item }}"
+        owner: vagrant
+        group: vagrant
+        mode: "{{ '0750' if item.endswith('.sh') else '0640' }}"
+      loop:
+        - backup-recovery/backup.sh
+        - backup-recovery/restore.sh
+        - backup-recovery/lib.sh
+        - config/load-env.sh
+        - config/sistem-asli.env
+
+    - name: Konfigurasi backup (nilai handover K5)
+      ansible.builtin.copy:
+        src: "{{ repo }}/backup-recovery/backup.env.example"
+        dest: /opt/sti/backup-recovery/backup.env
+        owner: vagrant
+        group: vagrant
+        mode: '0640'
+        force: false
+
+    - name: Jadwal cron B-01..B-03 (pengguna vagrant)
+      ansible.builtin.cron:
+        name: "K6 backup {{ item.what }}"
+        user: vagrant
+        minute: "{{ item.m }}"
+        hour: "1"
+        job: "/opt/sti/backup-recovery/backup.sh {{ item.what }} >> /backup/cron.log 2>&1"
+      loop:
+        - { what: app, m: "0" }
+        - { what: etcd, m: "30" }
+        - { what: objects, m: "45" }

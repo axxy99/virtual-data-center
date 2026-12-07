@@ -1,0 +1,15 @@
+---
+# Satu perintah untuk menyiapkan ketiga VM dari nol (dijalankan ulang = idempoten):
+#   cd integrasi-sistem/ansible && ansible-playbook playbooks/integrasi.yml
+# Asal: base/docker/kubernetes/site/node-exporter = Kelompok 2; install-kubernetes,
+# cluster-bootstrap = Kelompok 3 (Ansible K2 yang dimodifikasi); containerd-cri,
+# node-ip, flannel-iface = penyesuaian integrasi (K6, berdasar fix-node-network K3).
+- import_playbook: base.yml
+- import_playbook: docker.yml
+- import_playbook: containerd-cri.yml
+- import_playbook: kubernetes.yml
+- import_playbook: install-kubernetes.yml
+- import_playbook: node-ip.yml
+- import_playbook: cluster-bootstrap.yml
+- import_playbook: flannel-iface.yml
+- import_playbook: site.yml

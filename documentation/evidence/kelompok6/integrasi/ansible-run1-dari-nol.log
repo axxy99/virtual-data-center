@@ -1,0 +1,320 @@
+
+PLAY [Persiapan seluruh server Virtual Data Center] ****************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [dc-worker2]
+ok: [dc-worker1]
+ok: [dc-control]
+
+TASK [Memperbarui daftar paket] ************************************************
+ok: [dc-worker2]
+ok: [dc-control]
+ok: [dc-worker1]
+
+TASK [Menginstal paket kebutuhan server] ***************************************
+changed: [dc-control]
+changed: [dc-worker1]
+changed: [dc-worker2]
+
+TASK [Memastikan layanan SSH aktif] ********************************************
+ok: [dc-worker2]
+ok: [dc-control]
+ok: [dc-worker1]
+
+TASK [Menampilkan informasi server] ********************************************
+ok: [dc-control] => {
+    "msg": "Server dc-control berhasil dipersiapkan."
+}
+ok: [dc-worker1] => {
+    "msg": "Server dc-worker1 berhasil dipersiapkan."
+}
+ok: [dc-worker2] => {
+    "msg": "Server dc-worker2 berhasil dipersiapkan."
+}
+
+PLAY [Instalasi Docker dan containerd] *****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [dc-control]
+ok: [dc-worker2]
+ok: [dc-worker1]
+
+TASK [Memasang dependensi Docker] **********************************************
+ok: [dc-worker1]
+ok: [dc-worker2]
+ok: [dc-control]
+
+TASK [Membuat direktori keyring] ***********************************************
+ok: [dc-worker1]
+ok: [dc-worker2]
+ok: [dc-control]
+
+TASK [Mengunduh Docker GPG key] ************************************************
+changed: [dc-worker2]
+changed: [dc-worker1]
+changed: [dc-control]
+
+TASK [Memeriksa arsitektur paket] **********************************************
+ok: [dc-control]
+ok: [dc-worker1]
+ok: [dc-worker2]
+
+TASK [Menambahkan repository Docker] *******************************************
+changed: [dc-worker2]
+changed: [dc-worker1]
+changed: [dc-control]
+
+TASK [Memasang Docker dan containerd] ******************************************
+changed: [dc-worker1]
+changed: [dc-control]
+changed: [dc-worker2]
+
+TASK [Mengaktifkan Docker] *****************************************************
+ok: [dc-worker2]
+ok: [dc-control]
+ok: [dc-worker1]
+
+TASK [Mengaktifkan containerd] *************************************************
+ok: [dc-worker1]
+ok: [dc-control]
+ok: [dc-worker2]
+
+TASK [Menambahkan pengguna vagrant ke grup Docker] *****************************
+changed: [dc-control]
+changed: [dc-worker2]
+changed: [dc-worker1]
+
+TASK [Memeriksa versi Docker] **************************************************
+ok: [dc-worker1]
+ok: [dc-worker2]
+ok: [dc-control]
+
+TASK [Memeriksa versi containerd] **********************************************
+ok: [dc-control]
+ok: [dc-worker2]
+ok: [dc-worker1]
+
+TASK [Menampilkan versi Docker dan containerd] *********************************
+ok: [dc-control] => {
+    "msg": [
+        "Docker version 29.10.1, build c48360f",
+        "containerd containerd v2.4.2 b7a25261e029d68978bbf290df0a62fc819b3c51"
+    ]
+}
+ok: [dc-worker1] => {
+    "msg": [
+        "Docker version 29.10.1, build c48360f",
+        "containerd containerd v2.4.2 b7a25261e029d68978bbf290df0a62fc819b3c51"
+    ]
+}
+ok: [dc-worker2] => {
+    "msg": [
+        "Docker version 29.10.1, build c48360f",
+        "containerd containerd v2.4.2 b7a25261e029d68978bbf290df0a62fc819b3c51"
+    ]
+}
+
+PLAY [Menyiapkan containerd sebagai runtime CRI Kubernetes] ********************
+
+TASK [Memeriksa konfigurasi containerd saat ini] *******************************
+ok: [dc-worker2]
+ok: [dc-control]
+ok: [dc-worker1]
+
+TASK [Membuat konfigurasi default containerd (CRI aktif)] **********************
+changed: [dc-control]
+changed: [dc-worker1]
+changed: [dc-worker2]
+
+TASK [Mengaktifkan SystemdCgroup] **********************************************
+changed: [dc-worker2]
+changed: [dc-worker1]
+changed: [dc-control]
+
+TASK [Memulai ulang containerd bila konfigurasi berubah] ***********************
+changed: [dc-worker1]
+changed: [dc-worker2]
+changed: [dc-control]
+
+PLAY [Persiapan seluruh node Kubernetes] ***************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [dc-worker1]
+ok: [dc-worker2]
+ok: [dc-control]
+
+TASK [Mematikan swap sementara] ************************************************
+ok: [dc-control]
+ok: [dc-worker1]
+ok: [dc-worker2]
+
+TASK [Menonaktifkan swap permanen] *********************************************
+changed: [dc-control]
+changed: [dc-worker1]
+changed: [dc-worker2]
+
+TASK [Mengatur modul kernel Kubernetes] ****************************************
+changed: [dc-worker2]
+changed: [dc-control]
+changed: [dc-worker1]
+
+TASK [Memuat modul kernel] *****************************************************
+ok: [dc-worker2] => (item=overlay)
+ok: [dc-control] => (item=overlay)
+ok: [dc-worker1] => (item=overlay)
+changed: [dc-worker2] => (item=br_netfilter)
+changed: [dc-control] => (item=br_netfilter)
+changed: [dc-worker1] => (item=br_netfilter)
+
+TASK [Mengatur parameter jaringan Kubernetes] **********************************
+changed: [dc-worker1]
+changed: [dc-control]
+changed: [dc-worker2]
+
+TASK [Menerapkan konfigurasi sysctl] *******************************************
+ok: [dc-control]
+ok: [dc-worker2]
+ok: [dc-worker1]
+
+TASK [Memastikan containerd aktif] *********************************************
+ok: [dc-control]
+ok: [dc-worker1]
+ok: [dc-worker2]
+
+TASK [Memastikan konfigurasi SystemdCgroup aktif] ******************************
+ok: [dc-control]
+ok: [dc-worker1]
+ok: [dc-worker2]
+
+TASK [Memastikan swap tidak aktif] *********************************************
+ok: [dc-control]
+ok: [dc-worker1]
+ok: [dc-worker2]
+
+PLAY [Instalasi komponen Kubernetes (versi dari variabel k8s_minor)] ***********
+
+TASK [Gathering Facts] *********************************************************
+ok: [dc-worker1]
+ok: [dc-control]
+ok: [dc-worker2]
+
+TASK [Memasang dependensi] *****************************************************
+ok: [dc-control]
+ok: [dc-worker2]
+ok: [dc-worker1]
+
+TASK [Membuat direktori keyring] ***********************************************
+ok: [dc-control]
+ok: [dc-worker1]
+ok: [dc-worker2]
+
+TASK [Mengunduh kunci repository Kubernetes] ***********************************
+changed: [dc-worker2]
+changed: [dc-worker1]
+changed: [dc-control]
+
+TASK [Mengubah kunci menjadi keyring] ******************************************
+changed: [dc-worker1]
+changed: [dc-control]
+changed: [dc-worker2]
+
+TASK [Mengatur permission keyring] *********************************************
+ok: [dc-worker1]
+ok: [dc-control]
+ok: [dc-worker2]
+
+TASK [Menambahkan repository Kubernetes] ***************************************
+changed: [dc-worker2]
+changed: [dc-control]
+changed: [dc-worker1]
+
+TASK [Memperbarui daftar paket] ************************************************
+ok: [dc-control]
+ok: [dc-worker2]
+ok: [dc-worker1]
+
+TASK [Menginstal kubelet kubeadm dan kubectl] **********************************
+changed: [dc-worker1]
+changed: [dc-control]
+changed: [dc-worker2]
+
+TASK [Menahan versi paket Kubernetes] ******************************************
+changed: [dc-control] => (item=kubelet)
+changed: [dc-worker1] => (item=kubelet)
+changed: [dc-worker2] => (item=kubelet)
+changed: [dc-worker1] => (item=kubeadm)
+changed: [dc-control] => (item=kubeadm)
+changed: [dc-worker2] => (item=kubeadm)
+changed: [dc-worker1] => (item=kubectl)
+changed: [dc-control] => (item=kubectl)
+changed: [dc-worker2] => (item=kubectl)
+
+TASK [Mengaktifkan layanan kubelet] ********************************************
+ok: [dc-control]
+ok: [dc-worker2]
+ok: [dc-worker1]
+
+PLAY [Mengatur IP privat untuk kubelet] ****************************************
+
+TASK [Menulis KUBELET_EXTRA_ARGS] **********************************************
+changed: [dc-control]
+changed: [dc-worker2]
+changed: [dc-worker1]
+
+TASK [Memulai ulang kubelet bila berubah] **************************************
+changed: [dc-control]
+changed: [dc-worker1]
+changed: [dc-worker2]
+
+PLAY [Inisialisasi Kubernetes Control Plane] ***********************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [dc-control]
+
+TASK [Inisialisasi cluster jika belum ada] *************************************
+changed: [dc-control]
+
+TASK [Membuat direktori kubeconfig pengguna vagrant] ***************************
+changed: [dc-control]
+
+TASK [Menyalin konfigurasi Kubernetes] *****************************************
+changed: [dc-control]
+
+TASK [Memasang jaringan Flannel] ***********************************************
+changed: [dc-control]
+
+TASK [Menunggu control plane siap] *********************************************
+ok: [dc-control]
+
+TASK [Membuat perintah join untuk worker] **************************************
+ok: [dc-control]
+
+TASK [Menyimpan perintah join] *************************************************
+ok: [dc-control]
+
+PLAY [Menggabungkan Worker ke Cluster] *****************************************
+
+TASK [Memeriksa apakah worker sudah bergabung] *********************************
+ok: [dc-worker2]
+ok: [dc-worker1]
+
+TASK [Menggabungkan worker jika belum bergabung] *******************************
+changed: [dc-worker2]
+changed: [dc-worker1]
+
+PLAY [Mengarahkan Flannel ke interface jaringan privat] ************************
+
+TASK [Memeriksa argumen Flannel] ***********************************************
+ok: [dc-control]
+
+TASK [Menambahkan --iface=eth1] ************************************************
+changed: [dc-control]
+
+TASK [Menunggu rollout Flannel selesai] ****************************************
+fatal: [dc-control]: FAILED! => {"changed": false, "cmd": ["kubectl", "-n", "kube-flannel", "rollout", "status", "ds/kube-flannel-ds", "--timeout=180s"], "delta": "0:03:00.087235", "end": "2026-12-07 13:44:59.206294", "msg": "non-zero return code", "rc": 1, "start": "2026-12-07 13:41:59.119059", "stderr": "error: timed out waiting for the condition", "stderr_lines": ["error: timed out waiting for the condition"], "stdout": "Waiting for daemon set \"kube-flannel-ds\" rollout to finish: 0 out of 3 new pods have been updated...\nWaiting for daemon set \"kube-flannel-ds\" rollout to finish: 0 out of 3 new pods have been updated...\nWaiting for daemon set \"kube-flannel-ds\" rollout to finish: 1 out of 3 new pods have been updated...\nWaiting for daemon set \"kube-flannel-ds\" rollout to finish: 2 out of 3 new pods have been updated...", "stdout_lines": ["Waiting for daemon set \"kube-flannel-ds\" rollout to finish: 0 out of 3 new pods have been updated...", "Waiting for daemon set \"kube-flannel-ds\" rollout to finish: 0 out of 3 new pods have been updated...", "Waiting for daemon set \"kube-flannel-ds\" rollout to finish: 1 out of 3 new pods have been updated...", "Waiting for daemon set \"kube-flannel-ds\" rollout to finish: 2 out of 3 new pods have been updated..."]}
+
+PLAY RECAP *********************************************************************
+dc-control                 : ok=55   changed=24   unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+dc-worker1                 : ok=47   changed=20   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+dc-worker2                 : ok=47   changed=20   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

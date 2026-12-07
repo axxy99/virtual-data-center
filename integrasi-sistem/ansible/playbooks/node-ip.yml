@@ -1,0 +1,25 @@
+---
+# Dari fix-node-network.yml Kelompok 3: tanpa --node-ip, kubelet memakai IP NAT
+# VirtualBox (10.0.2.15) yang sama di ketiga VM. Nilai node_ip ada di inventory.
+- name: Mengatur IP privat untuk kubelet
+  hosts: kubernetes_cluster
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Menulis KUBELET_EXTRA_ARGS
+      ansible.builtin.copy:
+        dest: /etc/default/kubelet
+        content: |
+          KUBELET_EXTRA_ARGS=--node-ip={{ node_ip }}
+        owner: root
+        group: root
+        mode: '0644'
+      register: kubelet_args
+
+    - name: Memulai ulang kubelet bila berubah
+      ansible.builtin.systemd:
+        name: kubelet
+        state: restarted
+        daemon_reload: true
+      when: kubelet_args is changed

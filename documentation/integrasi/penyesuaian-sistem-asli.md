@@ -4,7 +4,7 @@
 |---|---|
 | **Tanggal** | 30 November 2026, diperbarui 1 Desember 2026 (handover K5) |
 | **Dasar** | `cek-file-kelompok-1-5.md` dan file acuan di `dari-kelompok-lain/` |
-| **Status** | Konfigurasi siap dan sudah memakai identitas aplikasi dari **handover K5** (aplikasi berjalan di cluster K4); **belum dijalankan** di cluster asli |
+| **Status** | **Dijalankan 7 Desember 2026** di sistem terintegrasi 3 VM Vagrant yang dibangun dari file K1–K5 (`integrasi-sistem/`): monitoring, audit, backup, dan TC-06/07/08/12/13/14 berhasil. Cluster milik K4 sendiri belum diakses |
 
 Semua penyesuaian dikumpulkan dalam **satu profil**: `config/sistem-asli.env`.
 Tanpa profil itu, semua skrip tetap memakai nilai lab kind, jadi latihan di Mac tidak berubah.
@@ -50,6 +50,9 @@ bash testing/simulate.sh TC-14          # backup → hapus data uji → restore 
 | 9 | Audit image (K5) | `docker.io/zakiafwanda/nusantara-customer:v1.0.0` | `config/sistem-asli.env` → `IMAGES` untuk `run-audit.sh` |
 | 10 | Pengaman latihan | — | `inject-fault.sh` hanya berjalan bila konteks kubectl `kind-*` (aplikasi asli juga di namespace `default`) |
 | 11 | Profil terpusat | — | **baru** `config/sistem-asli.env`, `config/load-env.sh`; dibaca `install.sh`, `check-metrics.sh`, `run-audit.sh`, `create-viewer.sh`, `lib.sh` (→ `backup.sh`, `restore.sh`, `simulate.sh`) |
+| 12 | Izin folder Prometheus (ditemukan 7 Des di 3 VM) | subPath `prometheus-db` dibuat kubelet sesudah `chown` | `values-sistem-asli.yaml`: initContainer `mkdir -p /prometheus/prometheus-db && chown …` |
+| 13 | Password Grafana lab vs asli | Satu file dipakai keduanya | `GRAFANA_PASSWORD_FILE` (asli: `monitoring/.grafana-admin-password-asli`) |
+| 14 | Mesin Vagrant K1 bernama `worker1/worker2` | `simulate.sh` TC-06 memakai nama node | `vagrant halt ${WORKER#dc-}` (bisa ditimpa `VAGRANT_MACHINE`) |
 
 Uji yang sudah dilakukan (statis, tanpa cluster): `bash -n` semua skrip, parse YAML/JSON,
 uji fungsi backup/restore SQLite dengan database contoh berskema sama dengan `app.py` K3

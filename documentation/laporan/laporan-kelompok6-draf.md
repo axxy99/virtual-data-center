@@ -9,7 +9,7 @@ Setiap anggota memeriksa bagian dengan nomornya. Label **Penanggung jawab** di b
 
 | No | Nama | Bagian yang diperiksa |
 |---|---|---|
-| 33 | Muhammad Aziz Baihaqi (koordinator) | BAB I; 2.1, 2.3; 3.1–3.3, 3.6, 3.7; 4.1, 4.3, 4.8; 5.2; 5.3 butir 1, 4, 7, 8, 9; kesimpulan 1; saran 1; BAB VI (penyunting) |
+| 33 | Muhammad Aziz Baihaqi (koordinator) | BAB I; 2.1, 2.3; 3.1–3.3, 3.6, 3.7; 4.1, 4.3, 4.8, 4.9; 5.2; 5.3 butir 1, 4, 7, 8, 9, 11; kesimpulan 1, 5; saran 1; BAB VI (penyunting) |
 | 34 | Jenifer Magdalena | 2.2, 2.3; 3.3 (alert); 4.2; Gambar 5.5; 5.2 baris TC-06, TC-13, idempotency; 5.3 butir 1, 6, 10; kesimpulan 1; saran 2, 3 |
 | 35 | Abdul Aziz | 2.4; 3.4; 4.4; Gambar 5.3, 5.6, 5.8, 5.8a; 5.2 baris F-07 dan Tabel Status node; kesimpulan 1; saran 6 |
 | 36 | Alya Shabrina | 2.5; 3.5 butir 1; 4.5; 5.3 butir 5; kesimpulan 2; saran 4 |
@@ -218,14 +218,14 @@ Hasil pemeriksaan file serah terima K1–K5 (30 November – 1 Desember 2026) di
 
 **Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi
 
-| Komponen | Lab latihan | Sistem asli (data serah terima K4/K5; **belum diuji K6**) |
+| Komponen | Lab latihan | Sistem terintegrasi K1–K6 (3 VM Vagrant, diuji 7 Des 2026 — §4.9) |
 |---|---|---|
-| Cluster | kind, 1 control plane + 2 worker | 3 VM Vagrant + kubeadm (K4): `dc-control` 192.168.56.10, `dc-worker1` .11, `dc-worker2` .12 |
-| Kubernetes | v1.37.0 | v1.34.13, CNI Flannel (`enp0s8`, Pod CIDR 10.244.0.0/16) |
-| Container runtime | containerd 2.3.4 | containerd 2.2.1 / 2.4.2 (belum seragam) |
-| Host | MacBook Air (Apple Silicon), Docker Desktop | Laptop Windows ±15,6 GB RAM; control plane 3 GB, worker 2 GB |
-| Aplikasi yang dipantau | Aplikasi dummy `customer-app` (nginx + PVC) | Nusantara Customer (K3, Flask + SQLite) di-deploy K5: namespace `default`, 2 replika, `docker.io/zakiafwanda/nusantara-customer:v1.0.0` |
-| Storage | `local-path` (dinamis) | PV statis hostPath, tanpa StorageClass dinamis |
+| Cluster | kind, 1 control plane + 2 worker | 3 VM Vagrant (Vagrantfile K1) + kubeadm: `dc-control` 192.168.56.10, `dc-worker1` .11, `dc-worker2` .12 |
+| Kubernetes | v1.37.0 | v1.34.13 (sama dengan K4), CNI Flannel (Pod CIDR 10.244.0.0/16; interface `eth1` di VirtualBox arm64, K4: `enp0s8`) |
+| Container runtime | containerd 2.3.4 | containerd 2.4.2 di ketiga node (dipasang Ansible K2) |
+| Host | MacBook Air (Apple Silicon), Docker Desktop | MacBook yang sama, VirtualBox 7.2, VM disimpan di SSD eksternal; control plane 3 GB, worker 2 GB (seperti K4) |
+| Aplikasi yang dipantau | Aplikasi dummy `customer-app` (nginx + PVC) | Nusantara Customer (K3, Flask + SQLite) dengan identitas handover K5: namespace `default`, 2 replika, container `customer-app`, NodePort 30080. Image `lenitriagstn/nusantara-customer:v1.0.2` (K3, multi-arch) karena image K5 `zakiafwanda:v1.0.0` hanya amd64 |
+| Storage | `local-path` (dinamis) | PV statis hostPath, tanpa StorageClass dinamis (aplikasi di `dc-worker1`, Grafana dan Prometheus di `dc-control`) |
 | Chart kube-prometheus-stack | 94.2.0 (dikunci; Prometheus Operator v0.95.2) | Sama, ditambah `values-sistem-asli.yaml` |
 
 ### 4.2 Instalasi Stack Monitoring (No. 34)
@@ -345,7 +345,50 @@ Semua nilai hasil serah terima dikumpulkan dalam satu profil `config/sistem-asli
 | 5 | Aturan UFW untuk monitoring | `security/ufw-monitoring.sh` |
 | 6 | Pengaman: profil asli ditolak bila kubectl mengarah ke lab kind; latihan gangguan hanya di lab | `install.sh`, `grafana-pv.sh`, `inject-fault.sh` |
 
-Verifikasi tanpa cluster asli: `helm template` chart 94.2.0 dengan overlay menghasilkan `storageClassName: vdc-monitoring-local` dan port node-exporter 9101 (30 November 2026); fungsi backup/restore SQLite diuji pada database contoh berskema sama dengan aplikasi K3.
+Sebelum ada cluster asli, profil ini hanya diperiksa secara statis (`helm template` chart 94.2.0, 30 November 2026; uji fungsi backup/restore SQLite pada database contoh). Pada 7 Desember 2026 profil yang sama dijalankan tanpa perubahan nilai di sistem terintegrasi 3 VM (§4.9).
+
+### 4.9 Integrasi ke Sistem Gabungan K1–K6 (7 Desember 2026)
+
+**Penanggung jawab:** No. 33 Muhammad Aziz Baihaqi (integrasi) — monitoring → No. 34, 35; audit → No. 36; backup → No. 37; simulasi → No. 38
+
+Cluster K4 berada di laptop Windows anggota K4, dan Kelompok 6 tidak memiliki akses `kubectl` ke sana. Karena itu sistem yang sama **dibangun ulang dari file serah terima K1–K5** di MacBook No. 33, lalu seluruh pekerjaan K6 dipasang di atasnya dengan profil `config/sistem-asli.env` tanpa mengubah nilainya. Semua berkas ada di folder `integrasi-sistem/` (README mencatat asal setiap berkas).
+
+| Lapisan | Dari kelompok | Yang dipakai | Penyesuaian |
+|---|---|---|---|
+| 3 VM | K1 | Vagrantfile `dc-control/worker1/worker2`, 192.168.56.10–12 | Box `ubuntu/jammy64` hanya amd64 → `bento/ubuntu-22.04` arm64; RAM control plane 3 GB |
+| Otomatisasi | K2 (versi uji K3) | Playbook base, docker, kubernetes, site (role common, security/UFW, docker, kubernetes), node-exporter | Inventory `dc-*`; versi Kubernetes menjadi variabel `k8s_minor=v1.34` |
+| Cluster | K3/K4 | `install-kubernetes.yml`, `cluster-bootstrap.yml` (kubeadm + Flannel), `fix-node-network.yml` | Dipecah menjadi `node-ip.yml` dan `flannel-iface.yml` |
+| Aplikasi | K3 + K5 | Image K3, identitas handover K5 | Manifest ditulis ulang sesuai handover (manifest K5 belum diserahkan) |
+| Operasi | K6 | Monitoring, audit, backup, simulasi | Profil sistem asli |
+
+Urutan pembuatan dari nol: `vagrant up` → `ansible-playbook playbooks/integrasi.yml` (satu perintah, ±20 menit) → `kubectl apply -f integrasi-sistem/kubernetes/` → `monitoring/prometheus/install.sh` → `apply-dashboard.sh` → backup dan cron dipasang di `dc-control` dengan Ansible. Masalah yang ditemukan saat integrasi dicatat di Tabel 5.2.
+
+![Gambar 4.18](../evidence/kelompok6/integrasi/int_01_vagrant-vm.png)
+*Gambar 4.18 — Tiga VM VirtualBox dari Vagrantfile K1 berjalan; `dc-worker1` dapat ping `dc-worker2`.*
+
+![Gambar 4.19](../evidence/kelompok6/integrasi/int_03_ansible-idempoten.png)
+*Gambar 4.19 — Playbook Ansible K2 dijalankan ulang: `changed=0 failed=0` di ketiga node (idempoten).*
+
+![Gambar 4.20](../evidence/kelompok6/integrasi/int_02_cluster-aplikasi.png)
+*Gambar 4.20 — Cluster kubeadm v1.34.13 (3 node Ready) dan aplikasi Nusantara Customer 2/2 replika, Service NodePort 30080, PVC Bound, `/health` ok.*
+
+![Gambar 4.21](../evidence/kelompok6/integrasi/int_04_aplikasi-web.png)
+*Gambar 4.21 — Aplikasi Nusantara Customer dibuka dari laptop host `http://192.168.56.11:30080`.*
+
+![Gambar 4.22](../evidence/kelompok6/integrasi/int_05_prometheus-targets.png)
+*Gambar 4.22 — Target Prometheus di `dc-control`: 21 dari 21 target UP, termasuk node-exporter ketiga node (port 9101), kubelet, API server, dan probe `/health` aplikasi K5.*
+
+![Gambar 4.23](../evidence/kelompok6/integrasi/int_07_check-metrics.png)
+*Gambar 4.23 — `check-metrics.sh` di sistem terintegrasi: 15 metrik berisi data, 0 error; M-11 `/health` aplikasi K5 = 1.*
+
+![Gambar 4.24](../evidence/kelompok6/integrasi/int_06_grafana-dashboard.png)
+*Gambar 4.24 — Dashboard STI di sistem terintegrasi: Node Ready 3, endpoint UP, data CPU/memori/disk dari `192.168.56.10–12`, namespace `default`, deployment `nusantara-customer`.*
+
+![Gambar 4.25](../evidence/kelompok6/integrasi/int_10_audit.png)
+*Gambar 4.25 — Audit di cluster dan VM asli: Trivy image aplikasi (54 HIGH, 0 CRITICAL), kube-bench, dan `audit-vm.sh` di ketiga VM (UFW aktif, swap mati; SSH masih menerima password; Lynis 60).*
+
+![Gambar 4.26](../evidence/kelompok6/integrasi/int_08_backup-restore.png)
+*Gambar 4.26 — Backup di `dc-control` (SQLite, snapshot etcd 29 MB, objek Kubernetes) dengan jadwal cron, dan TC-14 restore data uji.*
 
 ---
 
@@ -353,7 +396,7 @@ Verifikasi tanpa cluster asli: `helm template` chart 94.2.0 dengan overlay mengh
 
 ### 5.1 Hasil Pengujian Skenario
 
-**Penanggung jawab:** No. 38 Anwar Fauzi — semua simulasi; gambar 5.5 → No. 34, 5.3/5.6/5.8/5.8a → No. 35, 5.9–5.11 → No. 37
+**Penanggung jawab:** No. 38 Anwar Fauzi — semua simulasi (termasuk baris *sistem terintegrasi*); gambar 5.5 → No. 34, 5.3/5.6/5.8/5.8a → No. 35, 5.9–5.11 → No. 37
 
 | TC | Skenario | Hasil yang diharapkan | Waktu deteksi | Waktu pulih | Hasil | Bukti |
 |---|---|---|---|---|---|---|
@@ -373,8 +416,14 @@ Verifikasi tanpa cluster asli: `helm template` chart 94.2.0 dengan overlay mengh
 | TC-13 (6 Des) | Monitoring dihentikan | Gangguan diketahui dan dipulihkan | seketika | Grafana 16 detik, Prometheus 20 detik | BERHASIL dengan **temuan**: seluruh riwayat metrik hilang | `TC-13_20261206-225213/` |
 | TC-13 ulang (6 Des 23:44, setelah PVC Prometheus) | Monitoring dihentikan | Riwayat metrik tetap ada setelah Pod Prometheus dibuat ulang | seketika | Grafana 15 detik, Prometheus 21 detik | **BERHASIL** — riwayat utuh, temuan teratasi | `TC-13_20261206-234419/` |
 | TC-15 (6 Des) | Gangguan gabungan | Diagnosis berlapis dan pemulihan | 57 detik | 21 detik setelah diagnosis | BERHASIL | `TC-15_20261206-225400/` |
+| TC-07 (7 Des, sistem terintegrasi) | Pod aplikasi dihapus | Pod pengganti dibuat otomatis | seketika | 14 detik | BERHASIL, `/health` tetap ok | `TC-07_20261207-211007/` |
+| TC-08 (7 Des, sistem terintegrasi) | Replika 2 → 1 → 2 | Jumlah Pod mengikuti konfigurasi | seketika | 16 detik | BERHASIL | `TC-08_20261207-211022/` |
+| TC-12 (7 Des, sistem terintegrasi) | Semua Pod dengan PVC dihapus | Data tetap tersedia | — | 15 detik | BERHASIL, penanda dan database utuh di PV `dc-worker1` | `TC-12_20261207-211040/` |
+| TC-14 (7 Des, sistem terintegrasi) | Hapus data lalu restore | Data pulih sama persis | seketika (manual) | 1 detik | BERHASIL, 3 baris uji kembali | `TC-14_20261207-211101/` |
+| TC-13 (7 Des, sistem terintegrasi) | Monitoring dihentikan | Gangguan diketahui; riwayat tetap ada | 5 detik | Grafana 41 detik, Prometheus 21 detik | BERHASIL — sampel 21:07:49 tetap ada setelah Pod dibuat ulang 21:11:56 | `TC-13_20261207-211107/` |
+| TC-06 (7 Des, sistem terintegrasi) | VM `dc-worker2` dimatikan (`vagrant halt`) | Alert NodeNotReady, monitoring tetap hidup | kubectl 57 detik; alert FIRING 116 detik setelah NotReady | Ready 43 detik setelah `vagrant up` | **BERHASIL** di VM sungguhan | `TC-06_20261207-211310/` |
 
-Waktu diambil dari tabel di setiap `testing/incidents/INC-*-TC-xx.md`.
+Waktu diambil dari tabel di setiap `testing/incidents/INC-*-TC-xx.md`. Baris bertanda *sistem terintegrasi* dijalankan pada 3 VM Vagrant (§4.9); sisanya di lab kind.
 
 Screenshot berikut diambil pada uji ulang 6 Desember 2026 (simulasi dijalankan tanpa `NO_PAUSE`, screenshot di setiap titik jeda).
 
@@ -395,6 +444,9 @@ Screenshot berikut diambil pada uji ulang 6 Desember 2026 (simulasi dijalankan t
 
 ![Gambar 5.6](../evidence/kelompok6/35_dashboard-node-down.png)
 *Gambar 5.6 — TC-06: dashboard menampilkan Node Ready 2 dan worker bernilai 0 (merah).*
+
+![Gambar 5.6a](../evidence/kelompok6/integrasi/int_09_tc06-node-down.png)
+*Gambar 5.6a — TC-06 di sistem terintegrasi (7 Des): `dc-worker2` dimatikan dengan Vagrant, alert `NodeNotReady` dan `ScrapeTargetDown` menyala, node pulih setelah dinyalakan.*
 
 ![Gambar 5.7](../evidence/kelompok6/38_TC13_grafana-mati.png)
 *Gambar 5.7 — TC-13: Grafana tidak dapat dibuka dan Deployment Grafana 0/0.*
@@ -434,6 +486,10 @@ Screenshot berikut diambil pada uji ulang 6 Desember 2026 (simulasi dijalankan t
 | Tabel "Status node" tampak merah (6 Des) | Kolom nama node berlatar merah walau node sehat | Pewarnaan `color-background` berlaku ke semua kolom, termasuk teks | *Override* `byType: string` → `cellOptions: auto` di `dashboard-sti-overview.json`; hanya kolom Ready yang diwarnai |
 | Temuan TC-13 (6 Des) | Setelah Pod Prometheus dihapus, seluruh riwayat metrik hilang (bukan hanya celah selama gangguan) | `storageSpec` Prometheus masih dikomentari → TSDB di volume sementara Pod | `storageSpec` PVC 3 Gi di `values.yaml` (+ PV statis `prometheus-pv` untuk sistem asli); uji ulang 23:44: riwayat utuh (`34_35_prometheus-persisten-20261206-233919.txt`, Gambar 5.8a) |
 | Profil asli terpasang ke lab (30 Nov 21:26) | `helm upgrade` gagal: PVC `monitoring-grafana` tidak dapat diubah | Profil `config/sistem-asli.env` masih aktif (`export VDC_ENV`) saat kubectl mengarah ke lab kind; StorageClass PVC tidak boleh diganti setelah dibuat | `unset VDC_ENV` lalu instal ulang profil lab (revisi 7 `deployed`, data Grafana utuh); `install.sh` dan `grafana-pv.sh` kini menolak profil asli pada konteks `kind-*` |
+| Integrasi: containerd tidak siap untuk kubeadm (7 Des) | Ditemukan saat membaca playbook K2: urutan `docker.yml` → `kubernetes.yml` akan gagal di pemeriksaan `SystemdCgroup = true`, dan kubeadm tidak dapat memakai containerd | Paket `containerd.io` dari repo Docker menonaktifkan plugin CRI dan memakai cgroupfs; K2 hanya memeriksa, tidak menyiapkan | Playbook baru `containerd-cri.yml` (konfigurasi default + `SystemdCgroup = true`) sebelum `kubernetes.yml` |
+| Integrasi: Ansible tidak idempoten (7 Des) | Setiap run ulang `changed=3` dan Flannel di-restart | `kubectl apply` manifest Flannel *latest* menghapus `--iface`, lalu patch menambahkannya lagi; konversi keyring `changed_when: true` | Flannel hanya dipasang bila namespace belum ada; keyring memakai `creates:`. Run ulang: `changed=0` (Gambar 4.19) |
+| Integrasi: Prometheus CrashLoopBackOff (7 Des) | `open /prometheus/queries.active: permission denied` | Container memakai `subPath: prometheus-db`; folder itu dibuat kubelet **sesudah** initContainer `chown` berjalan sehingga milik root | initContainer di `values-sistem-asli.yaml` menjadi `mkdir -p /prometheus/prometheus-db && chown -R 1000:2000 /prometheus` — kesalahan ini tidak terlihat oleh `helm template` |
+| Integrasi: password Grafana lab tertimpa (7 Des, dicegah) | Lab dan sistem asli memakai satu file `.grafana-admin-password` | `install.sh` selalu menulis ke file yang sama | Variabel `GRAFANA_PASSWORD_FILE` (profil asli: `…-asli`) di `install.sh`, `create-viewer.sh`, `run-audit.sh`, `demo.sh` |
 
 Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-error.md`.
 
@@ -467,7 +523,8 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 7. **Keterbatasan lab.** Kedua replika aplikasi dummy berada di satu node (`local-path`), swap aktif di node kind, dan alert `NodeClockNotSynchronising` muncul karena jam container kind. *(No. 33)*
 8. **Integrasi antarkelompok.** Pemeriksaan file K1–K5 menunjukkan bahwa masalah terbesar bukan pada komponen tiap kelompok, melainkan pada ketidakseragaman antarkelompok: dua cluster berbeda, nama host `dc-*` vs `vdc-*`, identitas aplikasi K3 vs K5, dan dua stack monitoring. K6 menangani ini dengan profil konfigurasi terpusat sehingga perubahan nilai cukup di satu file. *(No. 33)*
 9. **Ketersediaan aplikasi di sistem asli.** Aplikasi berjalan 2 replika, tetapi karena data SQLite berada di PV hostPath `dc-worker1`, kedua Pod selalu di node itu. Matinya `dc-worker1` akan menghentikan aplikasi sepenuhnya dan akan terdeteksi alert `AppEndpointDown`; ini batas rancangan aplikasi, bukan monitoring. *(No. 33)*
-10. **Persistensi data monitoring (temuan TC-13, 6 Des).** Uji TC-13 pukul 22:52 menunjukkan Prometheus belum memakai penyimpanan persisten (`storageSpec` masih dikomentari), sehingga menghapus Pod Prometheus menghapus **seluruh** riwayat metrik, bukan hanya membuat celah selama gangguan (Gambar 5.8; sampel pertama setelah uji pukul 22:53:42). Perbaikan: `storageSpec` diaktifkan (PVC 3 Gi, lebih besar dari `retentionSize` 2 GB). Uji ulang pukul 23:44 membuktikan riwayat tetap utuh: sampel paling awal tetap ±23:38 walaupun Pod dibuat ulang pukul 23:44:41; yang tersisa hanya celah ±21 detik selama Prometheus mati (Gambar 5.8a). Untuk sistem asli, PVC diikat ke PV statis hostPath `prometheus-pv` di control plane (sudah diperiksa dengan `helm template`, belum diuji di cluster K4). *(No. 34)*
+10. **Persistensi data monitoring (temuan TC-13, 6 Des).** Uji TC-13 pukul 22:52 menunjukkan Prometheus belum memakai penyimpanan persisten (`storageSpec` masih dikomentari), sehingga menghapus Pod Prometheus menghapus **seluruh** riwayat metrik, bukan hanya membuat celah selama gangguan (Gambar 5.8; sampel pertama setelah uji pukul 22:53:42). Perbaikan: `storageSpec` diaktifkan (PVC 3 Gi, lebih besar dari `retentionSize` 2 GB). Uji ulang pukul 23:44 membuktikan riwayat tetap utuh: sampel paling awal tetap ±23:38 walaupun Pod dibuat ulang pukul 23:44:41; yang tersisa hanya celah ±21 detik selama Prometheus mati (Gambar 5.8a). Di sistem terintegrasi PVC diikat ke PV statis hostPath `prometheus-pv` di `dc-control`; setelah perbaikan initContainer (Tabel 5.2), TC-13 tanggal 7 Desember membuktikan riwayat tetap utuh. *(No. 34)*
+11. **Integrasi nyata (7 Des).** Seluruh konfigurasi K6 berjalan di 3 VM Vagrant yang dibangun dari file K1–K5 tanpa mengubah nilai profil: 15 metrik berisi data, dashboard menampilkan aplikasi K5, backup etcd dan SQLite berjalan di `dc-control`, dan enam skenario (TC-06, 07, 08, 12, 13, 14) berhasil. Integrasi juga menemukan tiga masalah yang tidak muncul di lab kind maupun pemeriksaan statis (runtime CRI, idempotency Ansible, izin folder Prometheus). Keterbatasan: cluster ini adalah tiruan cluster K4 di laptop No. 33 (arsitektur arm64, image aplikasi K3 sebagai pengganti image K5 yang hanya amd64), belum cluster milik K4 sendiri. *(No. 33)*
 
 ---
 
@@ -482,6 +539,7 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 2. Audit keamanan tiga lapisan menghasilkan 9 temuan (3 tinggi, 4 sedang, 2 rendah) dengan rekomendasi untuk kelompok pemilik. *(No. 36)*
 3. Mekanisme backup–restore berhasil memulihkan data uji dalam ±1 detik dengan data identik. *(No. 37)*
 4. Runbook dan simulasi membuktikan gangguan dapat dideteksi dan dipulihkan secara terukur. *(No. 38)*
+5. Seluruh pekerjaan K6 terbukti berjalan pada sistem gabungan 3 VM Vagrant yang dibangun dari konfigurasi K1–K5, bukan hanya di lab latihan. *(No. 33)*
 
 ### 6.2 Saran Pengembangan
 
@@ -489,7 +547,7 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 
 1. Monitoring di luar cluster (atau Prometheus kedua) agar kegagalan control plane juga terdeteksi. *(No. 33)*
 2. Mengaktifkan Alertmanager dengan notifikasi ke Telegram/email. *(No. 34)*
-3. Menerapkan PVC Prometheus (sudah terbukti di lab, temuan TC-13) di cluster K4, lalu Prometheus high availability dan penyimpanan metrik jangka panjang (remote storage/backup TSDB). *(No. 34)*
+3. Menerapkan PVC Prometheus (sudah terbukti di lab dan di sistem terintegrasi 3 VM) di cluster K4 milik kelas, lalu Prometheus high availability dan penyimpanan metrik jangka panjang (remote storage/backup TSDB). *(No. 34)*
 4. Pemindaian image otomatis di proses build dan Pod Security Admission. *(No. 36)*
 5. Backup offsite terenkripsi (misalnya Velero ke object storage) dan uji restore terjadwal. *(No. 37)*
 6. Akses dashboard melalui Ingress dengan TLS. *(No. 35)*
@@ -502,7 +560,7 @@ Rincian: `testing/incidents/INC-001-grafana-oomkilled.md`, `INC-002-chrome-ssl-e
 
 | No | Nama | Kontribusi teknis | File di repository | Bukti |
 |---|---|---|---|---|
-| 33 | Muhammad Aziz Baihaqi | Rancangan arsitektur monitoring, 15 metrik + PromQL, 9 aturan alert, diagram, verifikasi metrik, dokumentasi INC-001/002 | `documentation/monitoring-architecture.md`, `documentation/diagrams/*`, `monitoring/check-metrics.sh` | `metrics-check-*.txt`, `33_*.png` |
+| 33 | Muhammad Aziz Baihaqi | Rancangan arsitektur monitoring, 15 metrik + PromQL, 9 aturan alert, diagram, verifikasi metrik, dokumentasi INC-001/002, integrasi sistem gabungan K1–K6 (3 VM Vagrant) | `documentation/monitoring-architecture.md`, `documentation/diagrams/*`, `monitoring/check-metrics.sh`, `integrasi-sistem/*` | `metrics-check-*.txt`, `33_*.png`, `integrasi/int_*.png` |
 | 34 | Jenifer Magdalena | Konfigurasi dan instalasi Prometheus, alert, probe | `monitoring/prometheus/*` | `34_*.txt`, `34_*.png` |
 | 35 | Abdul Aziz | Dashboard Grafana sebagai kode, akun viewer | `monitoring/grafana/*` | `35_*.txt`, `35_*.png` |
 | 36 | Alya Shabrina | Audit keamanan VM, container, Kubernetes | `security/*` | `security/results/*`, `36_*.png` |

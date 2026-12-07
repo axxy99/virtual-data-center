@@ -1,0 +1,35 @@
+---
+- name: Persiapan seluruh server Virtual Data Center
+  hosts: kubernetes_cluster
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Memperbarui daftar paket
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Menginstal paket kebutuhan server
+      apt:
+        name:
+          - curl
+          - wget
+          - vim
+          - git
+          - htop
+          - ca-certificates
+          - gnupg
+          - software-properties-common
+          - apt-transport-https
+        state: present
+
+    - name: Memastikan layanan SSH aktif
+      service:
+        name: ssh
+        state: started
+        enabled: yes
+
+    - name: Menampilkan informasi server
+      debug:
+        msg: "Server {{ inventory_hostname }} berhasil dipersiapkan."

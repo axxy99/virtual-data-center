@@ -101,8 +101,9 @@ step "Monitoring"
   echo "HTTP $(curl -s -o /dev/null -w '%{http_code}' -u admin:admin "$GRAFANA_URL/api/user")"
   echo
   echo "### M-02 Daftar akun Grafana (butuh password admin)"
-  if [ -f "$ROOT_DIR/monitoring/.grafana-admin-password" ]; then
-    curl -s -u "admin:$(cat "$ROOT_DIR/monitoring/.grafana-admin-password")" "$GRAFANA_URL/api/users" \
+  PWF="$ROOT_DIR/${GRAFANA_PASSWORD_FILE:-monitoring/.grafana-admin-password}"
+  if [ -f "$PWF" ]; then
+    curl -s -u "admin:$(cat "$PWF")" "$GRAFANA_URL/api/users" \
       | grep -oE '"login":"[^"]*"|"role":"[^"]*"' | paste - - 2>/dev/null
   fi
 } > "$OUT/monitoring-checks.txt" 2>&1

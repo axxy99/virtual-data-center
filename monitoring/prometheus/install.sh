@@ -28,7 +28,9 @@ case "$PROFILE" in
   asli) PROBE_FILE="monitoring/prometheus/probe-nusantara-customer.yaml" ;;
   *)    PROBE_FILE="monitoring/prometheus/probe-customer-app.yaml" ;;
 esac
-PASSWORD_FILE="$ROOT_DIR/monitoring/.grafana-admin-password"
+# Lab dan sistem asli memakai file password terpisah (sistem-asli.env: ...-asli)
+PASSWORD_REL="${GRAFANA_PASSWORD_FILE:-monitoring/.grafana-admin-password}"
+PASSWORD_FILE="$ROOT_DIR/$PASSWORD_REL"
 
 # Versi chart DIKUNCI agar instalasi ulang idempotent (lihat 34_idempotency:
 # tanpa versi, Helm mengambil chart terbaru 94.2.0 sehingga Pod dibuat ulang).
@@ -76,7 +78,7 @@ else
   printf '%s' "$GRAFANA_PASSWORD" > "$PASSWORD_FILE"
 fi
 chmod 600 "$PASSWORD_FILE"
-echo "Password admin Grafana disimpan di: monitoring/.grafana-admin-password (tidak di-commit)"
+echo "Password admin Grafana disimpan di: $PASSWORD_REL (tidak di-commit)"
 
 if [ "$PROFILE" = "asli" ]; then
   log "PV statis Grafana + Prometheus (cluster asli tanpa StorageClass dinamis)"
@@ -132,7 +134,7 @@ cat <<EOF
 Selesai.
   Prometheus : http://<IP-node>:30900   (lab kind: http://localhost:30900)
   Grafana    : http://<IP-node>:30300   (lab kind: http://localhost:30300)
-  Login      : admin / isi file monitoring/.grafana-admin-password
+  Login      : admin / isi file $PASSWORD_REL
 
 Langkah berikutnya: bash monitoring/grafana/apply-dashboard.sh
 EOF

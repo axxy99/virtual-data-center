@@ -1,0 +1,86 @@
+
+========== Identitas ==========
+Host   : dc-control
+Waktu  : 2026-12-07 14:21:41 UTC
+OS     : Ubuntu 22.04.5 LTS
+Kernel : 5.15.0-160-generic
+
+========== V-01 / V-02 Konfigurasi SSH ==========
+port 22
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication yes
+
+========== V-03 Firewall ==========
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), allow (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere                  
+6443/tcp                   ALLOW IN    Anywhere                  
+10250/tcp                  ALLOW IN    Anywhere                  
+8472/udp                   ALLOW IN    Anywhere                  
+30088/tcp                  ALLOW IN    Anywhere                  
+9100/tcp                   ALLOW IN    192.168.56.0/24           
+Anywhere                   ALLOW IN    192.168.56.0/24           
+30300/tcp                  ALLOW IN    192.168.56.0/24            # K6-grafana-nodeport
+30900/tcp                  ALLOW IN    192.168.56.0/24            # K6-prometheus-nodeport
+9101/tcp                   ALLOW IN    10.244.0.0/16              # K6-node-exporter-dari-pod
+9100/tcp                   ALLOW IN    10.244.0.0/16              # node_exporter-K2-dari-pod
+22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+6443/tcp (v6)              ALLOW IN    Anywhere (v6)             
+10250/tcp (v6)             ALLOW IN    Anywhere (v6)             
+8472/udp (v6)              ALLOW IN    Anywhere (v6)             
+30088/tcp (v6)             ALLOW IN    Anywhere (v6)             
+
+
+========== V-04 / V-05 Port yang mendengarkan ==========
+Netid State  Recv-Q Send-Q                   Local Address:Port  Peer Address:PortProcess                                    
+udp   UNCONN 0      0                        127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=601,fd=13)) 
+udp   UNCONN 0      0                       10.0.2.15%eth0:68         0.0.0.0:*    users:(("systemd-network",pid=1397,fd=18))
+udp   UNCONN 0      0                              0.0.0.0:8472       0.0.0.0:*                                              
+udp   UNCONN 0      0      [fe80::a00:27ff:feac:58c7]%eth1:546           [::]:*    users:(("systemd-network",pid=1397,fd=23))
+tcp   LISTEN 0      4096                     192.168.56.10:2380       0.0.0.0:*    users:(("etcd",pid=7322,fd=3))            
+tcp   LISTEN 0      4096                     192.168.56.10:2379       0.0.0.0:*    users:(("etcd",pid=7322,fd=7))            
+tcp   LISTEN 0      4096                     127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=601,fd=14)) 
+tcp   LISTEN 0      4096                         127.0.0.1:10248      0.0.0.0:*    users:(("kubelet",pid=7413,fd=11))        
+tcp   LISTEN 0      4096                         127.0.0.1:10249      0.0.0.0:*    users:(("kube-proxy",pid=7647,fd=13))     
+tcp   LISTEN 0      4096                         127.0.0.1:10257      0.0.0.0:*    users:(("kube-controller",pid=7291,fd=3)) 
+tcp   LISTEN 0      4096                         127.0.0.1:10259      0.0.0.0:*    users:(("kube-scheduler",pid=7331,fd=3))  
+tcp   LISTEN 0      4096                         127.0.0.1:33141      0.0.0.0:*    users:(("containerd",pid=4439,fd=17))     
+tcp   LISTEN 0      4096                         127.0.0.1:2381       0.0.0.0:*    users:(("etcd",pid=7322,fd=11))           
+tcp   LISTEN 0      4096                         127.0.0.1:2379       0.0.0.0:*    users:(("etcd",pid=7322,fd=6))            
+tcp   LISTEN 0      128                            0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=991,fd=3))             
+tcp   LISTEN 0      4096                                 *:9101             *:*    users:(("node_exporter",pid=43676,fd=4))  
+tcp   LISTEN 0      4096                                 *:9100             *:*    users:(("node_exporter",pid=15894,fd=3))  
+tcp   LISTEN 0      4096                                 *:6443             *:*    users:(("kube-apiserver",pid=7277,fd=3))  
+tcp   LISTEN 0      4096                                 *:10250            *:*    users:(("kubelet",pid=7413,fd=8))         
+tcp   LISTEN 0      128                               [::]:22            [::]:*    users:(("sshd",pid=991,fd=4))             
+tcp   LISTEN 0      4096                                 *:10256            *:*    users:(("kube-proxy",pid=7647,fd=11))     
+
+========== V-07 Pengguna dengan sudo ==========
+sudo:x:27:vagrant
+
+========== V-08 Paket yang dapat diperbarui ==========
+Jumlah paket: 217
+
+========== V-09 Swap ==========
+Swap NONAKTIF (sesuai syarat kubelet)
+
+========== Layanan Kubernetes ==========
+kubelet      active
+containerd   active
+docker       active
+
+========== V-10 Lynis ==========
+[4C- Permissions for directory: /etc/sudoers.d[14C [ WARNING ]
+[4C- Permissions for: /etc/sudoers.d/vagrant[16C [ WARNING ]
+[2C- Checking vulnerable packages[29C [ WARNING ]
+[2C- Checking for a running NTP daemon or client[14C [ WARNING ]
+  Warnings (1):
+  Suggestions (53):
+  Hardening index : 60 [############        ]
+  Tests performed : 258

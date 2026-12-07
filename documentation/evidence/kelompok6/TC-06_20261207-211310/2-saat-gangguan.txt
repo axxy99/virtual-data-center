@@ -1,0 +1,67 @@
+# 2-saat-gangguan — 2026-12-07 21:16:04 WIB
+
+## Node
+NAME         STATUS     ROLES           AGE   VERSION    INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION       CONTAINER-RUNTIME
+dc-control   Ready      control-plane   36m   v1.34.13   192.168.56.10   <none>        Ubuntu 22.04.5 LTS   5.15.0-160-generic   containerd://2.4.2
+dc-worker1   Ready      <none>          34m   v1.34.13   192.168.56.11   <none>        Ubuntu 22.04.5 LTS   5.15.0-160-generic   containerd://2.4.2
+dc-worker2   NotReady   <none>          34m   v1.34.13   192.168.56.12   <none>        Ubuntu 22.04.5 LTS   5.15.0-160-generic   containerd://2.4.2
+
+## Aplikasi (default)
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS     IMAGES                                             SELECTOR
+deployment.apps/nusantara-customer   2/2     2            2           17m   customer-app   docker.io/lenitriagstn/nusantara-customer:v1.0.2   app=nusantara-customer
+
+NAME                                      READY   STATUS    RESTARTS   AGE     IP           NODE         NOMINATED NODE   READINESS GATES
+pod/nusantara-customer-7df5b895fb-mh5sz   1/1     Running   0          5m24s   10.244.1.6   dc-worker1   <none>           <none>
+pod/nusantara-customer-7df5b895fb-n644r   1/1     Running   0          5m24s   10.244.1.7   dc-worker1   <none>           <none>
+
+NAME                                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/kubernetes                   ClusterIP   10.96.0.1       <none>        443/TCP          36m   <none>
+service/nusantara-customer-service   NodePort    10.104.201.24   <none>        8080:30080/TCP   17m   app=nusantara-customer
+
+NAME                                   ENDPOINTS                         AGE
+endpoints/kubernetes                   192.168.56.10:6443                36m
+endpoints/nusantara-customer-service   10.244.1.6:8080,10.244.1.7:8080   17m
+
+## Pod tidak Running (seluruh cluster)
+NAMESPACE      NAME                                                     READY   STATUS    RESTARTS   AGE
+
+## Monitoring
+NAME                                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/blackbox-prometheus-blackbox-exporter   1/1     1            1           10m
+deployment.apps/monitoring-grafana                      1/1     1            1           15m
+deployment.apps/monitoring-kube-prometheus-operator     1/1     1            1           15m
+deployment.apps/monitoring-kube-state-metrics           1/1     1            1           15m
+
+NAME                                                                READY   AGE
+statefulset.apps/prometheus-monitoring-kube-prometheus-prometheus   1/1     15m
+
+## Metrik Prometheus
+sum(kube_node_status_condition{condition="Ready",status="true"}) => {} = 2 
+probe_success{job=~".*nusantara-customer.*"} => {"__name__":"probe_success","app":"nusantara-customer","instance":"http://nusantara-customer-service.default.svc.cluster.local:8080/health","job":"nusantara-customer-health","namespace":"monitoring"} = 1 
+kube_deployment_status_replicas_available{namespace="default",deployment="nusantara-customer"} => {"__name__":"kube_deployment_status_replicas_available","container":"kube-state-metrics","deployment":"nusantara-customer","endpoint":"http","instance":"10.244.0.4:8080","job":"kube-state-metrics","namespace":"default","pod":"monitoring-kube-state-metrics-f5df65c94-nsjrn","service":"monitoring-kube-state-metrics"} = 2 
+ALERTS{alertstate="firing"} => {"__name__":"ALERTS","alertname":"Watchdog","alertstate":"firing","severity":"none"} = 1 {"__name__":"ALERTS","alertname":"InfoInhibitor","alertstate":"firing","namespace":"default","severity":"none"} = 1 {"__name__":"ALERTS","alertname":"ScrapeTargetDown","alertstate":"firing","container":"node-exporter","endpoint":"http-metrics","instance":"192.168.56.12:9101","job":"node-exporter","namespace":"monitoring","pod":"monitoring-prometheus-node-exporter-mzdj7","service":"monitoring-prometheus-node-exporter","severity":"warning"} = 1 {"__name__":"ALERTS","alertname":"ScrapeTargetDown","alertstate":"firing","endpoint":"https-metrics","instance":"192.168.56.12:10250","job":"kubelet","metrics_path":"/metrics/probes","namespace":"kube-system","node":"dc-worker2","service":"monitoring-kube-prometheus-kubelet","severity":"warning"} = 1 {"__name__":"ALERTS","alertname":"ScrapeTargetDown","alertstate":"firing","endpoint":"https-metrics","instance":"192.168.56.12:10250","job":"kubelet","metrics_path":"/metrics","namespace":"kube-system","node":"dc-worker2","service":"monitoring-kube-prometheus-kubelet","severity":"warning"} = 1 {"__name__":"ALERTS","alertname":"ScrapeTargetDown","alertstate":"firing","endpoint":"https-metrics","instance":"192.168.56.12:10250","job":"kubelet","metrics_path":"/metrics/cadvisor","namespace":"kube-system","node":"dc-worker2","service":"monitoring-kube-prometheus-kubelet","severity":"warning"} = 1 {"__name__":"ALERTS","alertname":"NodeNotReady","alertstate":"firing","condition":"Ready","container":"kube-state-metrics","endpoint":"http","instance":"10.244.0.4:8080","job":"kube-state-metrics","namespace":"monitoring","node":"dc-worker2","pod":"monitoring-kube-state-metrics-f5df65c94-nsjrn","service":"monitoring-kube-state-metrics","severity":"critical","status":"true"} = 1 
+
+## Grafana /api/health: HTTP 200
+
+## Catatan
+kubectl describe node dc-worker2:
+Conditions:
+  Type                 Status    LastHeartbeatTime                 LastTransitionTime                Reason              Message
+  ----                 ------    -----------------                 ------------------                ------              -------
+  NetworkUnavailable   False     Mon, 07 Dec 2026 20:48:45 +0700   Mon, 07 Dec 2026 20:48:45 +0700   FlannelIsUp         Flannel is running on this node
+  MemoryPressure       Unknown   Mon, 07 Dec 2026 21:12:47 +0700   Mon, 07 Dec 2026 21:14:05 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+  DiskPressure         Unknown   Mon, 07 Dec 2026 21:12:47 +0700   Mon, 07 Dec 2026 21:14:05 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+  PIDPressure          Unknown   Mon, 07 Dec 2026 21:12:47 +0700   Mon, 07 Dec 2026 21:14:05 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+  Ready                Unknown   Mon, 07 Dec 2026 21:12:47 +0700   Mon, 07 Dec 2026 21:14:05 +0700   NodeStatusUnknown   Kubelet stopped posting node status.
+Addresses:
+
+Penempatan Pod monitoring (POD / NODE):
+blackbox-prometheus-blackbox-exporter-5859d6ffbf-gvtn2   dc-control
+monitoring-grafana-74c9d58f5d-jf4jv                      dc-control
+monitoring-kube-prometheus-operator-866d49d784-9hzbt     dc-control
+monitoring-kube-state-metrics-f5df65c94-nsjrn            dc-control
+monitoring-prometheus-node-exporter-c74j2                dc-worker1
+monitoring-prometheus-node-exporter-mzdj7                dc-worker2
+monitoring-prometheus-node-exporter-rfch7                dc-control
+prometheus-monitoring-kube-prometheus-prometheus-0       dc-control

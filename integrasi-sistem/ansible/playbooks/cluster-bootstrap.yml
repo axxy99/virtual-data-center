@@ -1,0 +1,89 @@
+---
+- name: Inisialisasi Kubernetes Control Plane
+  hosts: control_plane
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Inisialisasi cluster jika belum ada
+      ansible.builtin.command:
+        cmd: >-
+          kubeadm init
+          --apiserver-advertise-address=192.168.56.10
+          --pod-network-cidr=10.244.0.0/16
+          --cri-socket=unix:///run/containerd/containerd.sock
+      args:
+        creates: /etc/kubernetes/admin.conf
+
+    - name: Membuat direktori kubeconfig pengguna vagrant
+      ansible.builtin.file:
+        path: /home/vagrant/.kube
+        state: directory
+        owner: vagrant
+        group: vagrant
+        mode: '0755'
+
+    - name: Menyalin konfigurasi Kubernetes
+      ansible.builtin.copy:
+        src: /etc/kubernetes/admin.conf
+        dest: /home/vagrant/.kube/config
+        remote_src: true
+        owner: vagrant
+        group: vagrant
+        mode: '0600'
+
+    # Penyesuaian idempotency (K6): apply ulang manifest "latest" menghapus --iface
+    # dan me-restart Flannel di setiap run. Hanya dipasang bila belum ada.
+    - name: Memeriksa apakah Flannel sudah terpasang
+      become_user: vagrant
+      ansible.builtin.command:
+        cmd: kubectl get namespace kube-flannel
+      environment:
+        KUBECONFIG: /home/vagrant/.kube/config
+      register: flannel_ns
+      failed_when: false
+      changed_when: false
+
+    - name: Memasang jaringan Flannel
+      become_user: vagrant
+      ansible.builtin.command:
+        cmd: >-
+          kubectl apply -f
+          https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+      environment:
+        KUBECONFIG: /home/vagrant/.kube/config
+      when: flannel_ns.rc != 0
+
+    - name: Menunggu control plane siap
+      become_user: vagrant
+      ansible.builtin.command:
+        cmd: kubectl wait --for=condition=Ready node/{{ inventory_hostname }} --timeout=180s
+      environment:
+        KUBECONFIG: /home/vagrant/.kube/config
+      changed_when: false
+
+    - name: Membuat perintah join untuk worker
+      ansible.builtin.command:
+        cmd: kubeadm token create --print-join-command
+      register: kubeadm_join
+      changed_when: false
+
+    - name: Menyimpan perintah join
+      ansible.builtin.set_fact:
+        worker_join_command: "{{ kubeadm_join.stdout }}"
+
+- name: Menggabungkan Worker ke Cluster
+  hosts: workers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Memeriksa apakah worker sudah bergabung
+      ansible.builtin.stat:
+        path: /etc/kubernetes/kubelet.conf
+      register: kubelet_config
+
+    - name: Menggabungkan worker jika belum bergabung
+      ansible.builtin.command:
+        cmd: "{{ hostvars[groups['control_plane'][0]].worker_join_command }}"
+      when: not kubelet_config.stat.exists

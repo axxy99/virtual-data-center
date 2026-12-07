@@ -11,7 +11,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Profil sistem asli (opsional): export VDC_ENV=config/sistem-asli.env
 . "$ROOT_DIR/config/load-env.sh"
 GRAFANA_URL="${GRAFANA_URL:-http://localhost:30300}"
-ADMIN_PASSWORD="$(cat "$ROOT_DIR/monitoring/.grafana-admin-password")"
+ADMIN_PASSWORD="$(cat "$ROOT_DIR/${GRAFANA_PASSWORD_FILE:-monitoring/.grafana-admin-password}")"
 VIEWER_USER="${VIEWER_USER:-viewer}"
 VIEWER_PASSWORD="${VIEWER_PASSWORD:-$(openssl rand -base64 12 | tr -d '/+=' | cut -c1-12)}"
 

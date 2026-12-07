@@ -4,6 +4,8 @@ backups/
 # Kredensial lokal
 monitoring/.grafana-admin-password
 monitoring/.grafana-viewer-password
+monitoring/.grafana-*-password*
+integrasi-sistem/kubeconfig
 backup-recovery/backup.env
 .env
 *.pem
